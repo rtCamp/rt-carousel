@@ -117,6 +117,7 @@
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li,
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-term-template li {
 	margin-inline-end: 0;
+	max-width: 100%;
 }
 
 /* Vertical + Loop specific */
