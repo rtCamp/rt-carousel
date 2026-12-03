@@ -7,7 +7,7 @@ Easily theme the carousel using CSS variables or block supports. Navigation bloc
 ### Core Layout
 | Variable | Description |
 | :--- | :--- |
-| `--rt-carousel-gap` | Controlled by the `slideGap` attribute. Applied as margin to slides. |
+| `--rt-carousel-gap` | Controlled by the `slideGap` attribute. Applied as gap/margin to slides. Must include a length unit (e.g. `0px`, not unitless `0`) when overridden in CSS so `calc()` remains valid. |
 | `--rt-carousel-slide-width` | Controls the width of each slide. Defaults to 100% or set by column variants. Ignored when `--rt-carousel-slides-per-view` is set. |
 | `--rt-carousel-slides-per-view` | Number of slides visible at once, set inline by the `slidesPerView` attribute. Gap-aware, and takes priority over `--rt-carousel-slide-width`. |
 
