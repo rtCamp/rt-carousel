@@ -448,6 +448,24 @@ describe( 'Slides per View', () => {
 		expect( lastBlockProps().style[ '--rt-carousel-slides-per-view' ] ).toBeUndefined();
 	} );
 
+	it( 'resets the attribute when cleared', () => {
+		const setAttributes = jest.fn();
+		render(
+			<Edit
+				attributes={ { ...createAttributes(), slidesPerView: 3 } }
+				setAttributes={ setAttributes }
+				clientId="client-spv-reset"
+			/>,
+		);
+
+		const control = findSlidesPerViewControl();
+		expect( control ).toBeDefined();
+		expect( control[ 0 ].value ).toBe( 3 );
+
+		control[ 0 ].onChange( undefined );
+		expect( setAttributes ).toHaveBeenCalledWith( { slidesPerView: undefined } );
+	} );
+
 	it( 'does not apply the setting in tabs mode', () => {
 		render(
 			<Edit
@@ -456,6 +474,7 @@ describe( 'Slides per View', () => {
 				clientId="client-spv-tabs"
 			/>,
 		);
+		expect( findSlidesPerViewControl() ).toBeUndefined();
 		expect( lastBlockProps().style[ '--rt-carousel-slides-per-view' ] ).toBeUndefined();
 	} );
 } );
