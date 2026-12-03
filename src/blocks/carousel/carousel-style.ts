@@ -17,7 +17,13 @@ export const getSlidesPerView = (
 ): string | undefined => {
 	const { slidesPerView, transition, useTabs } = attributes;
 
-	if ( useTabs || transition === 'fade' || ! slidesPerView || slidesPerView < MIN_SLIDES_PER_VIEW ) {
+	if (
+		useTabs ||
+		transition === 'fade' ||
+		typeof slidesPerView !== 'number' ||
+		! Number.isFinite( slidesPerView ) ||
+		slidesPerView < MIN_SLIDES_PER_VIEW
+	) {
 		return undefined;
 	}
 

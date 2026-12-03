@@ -24,10 +24,12 @@ describe( 'getSlidesPerView', () => {
 		expect( getSlidesPerView( { ...base, slidesPerView: 99 } ) ).toBe( String( MAX_SLIDES_PER_VIEW ) );
 	} );
 
-	it( 'floors fractional values and ignores values below one', () => {
+	it( 'floors fractional values and ignores invalid or below-one values', () => {
 		expect( getSlidesPerView( { ...base, slidesPerView: 2.7 } ) ).toBe( '2' );
 		expect( getSlidesPerView( { ...base, slidesPerView: 0 } ) ).toBeUndefined();
 		expect( getSlidesPerView( { ...base, slidesPerView: -2 } ) ).toBeUndefined();
+		expect( getSlidesPerView( { ...base, slidesPerView: Number.NaN } ) ).toBeUndefined();
+		expect( getSlidesPerView( { ...base, slidesPerView: Number.POSITIVE_INFINITY } ) ).toBeUndefined();
 	} );
 
 	it( 'is inactive for fade transitions', () => {
