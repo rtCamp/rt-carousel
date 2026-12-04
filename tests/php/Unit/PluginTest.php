@@ -33,6 +33,7 @@ class PluginTest extends UnitTestCase {
 	 */
 	private const EXPECTED_BLOCKS = [
 		'carousel',
+		'carousel/carousel-tab-list',
 		'carousel/controls',
 		'carousel/counter',
 		'carousel/dots',
@@ -151,7 +152,7 @@ class PluginTest extends UnitTestCase {
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
 
-		$this->assertCount( 7, $registered_blocks );
+		$this->assertCount( count( self::EXPECTED_BLOCKS ), $registered_blocks );
 
 		// Verify each expected block is registered
 		foreach ( self::EXPECTED_BLOCKS as $block ) {
@@ -174,7 +175,7 @@ class PluginTest extends UnitTestCase {
 	public function test_register_blocks_handles_missing_build_path(): void {
 		// The actual behavior check: register_block_type should be called
 		// for each block when the constant is defined (as it is in our tests).
-		Functions\expect( 'register_block_type' )->times( 7 );
+		Functions\expect( 'register_block_type' )->times( count( self::EXPECTED_BLOCKS ) );
 
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
