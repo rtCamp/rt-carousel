@@ -50,7 +50,7 @@
 			/* Visible by default (WCAG 2.4.7). High contrast outline for keyboard
 			 * navigation. Drawn inside the button so the scrollable mobile tab
 			 * list (overflow: auto) cannot clip it. */
-			outline: 2px solid var(--wp-admin-theme-color, #007cba);
+			outline: 2px solid currentcolor;
 			outline-offset: -2px;
 		}
 
