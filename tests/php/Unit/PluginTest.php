@@ -33,6 +33,7 @@ class PluginTest extends UnitTestCase {
 	 */
 	private const EXPECTED_BLOCKS = [
 		'carousel',
+		'carousel/carousel-tab-list',
 		'carousel/controls',
 		'carousel/counter',
 		'carousel/dots',
@@ -151,7 +152,7 @@ class PluginTest extends UnitTestCase {
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
 
-		$this->assertCount( 7, $registered_blocks );
+		$this->assertCount( count( self::EXPECTED_BLOCKS ), $registered_blocks );
 
 		// Verify each expected block is registered
 		foreach ( self::EXPECTED_BLOCKS as $block ) {
@@ -174,7 +175,7 @@ class PluginTest extends UnitTestCase {
 	public function test_register_blocks_handles_missing_build_path(): void {
 		// The actual behavior check: register_block_type should be called
 		// for each block when the constant is defined (as it is in our tests).
-		Functions\expect( 'register_block_type' )->times( 7 );
+		Functions\expect( 'register_block_type' )->times( count( self::EXPECTED_BLOCKS ) );
 
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
@@ -694,5 +695,84 @@ class PluginTest extends UnitTestCase {
 		$this->assertStringContainsString( 'data-wp-class--is-active="callbacks.myOwn"', $result );
 		$this->assertSame( 1, substr_count( $result, 'data-wp-interactive="rt-carousel/carousel"' ) );
 		$this->assertSame( 1, substr_count( $result, 'data-wp-bind--aria-current="callbacks.isSlideActive"' ) );
+	}
+
+	/**
+	 * Test that allow_carousel_markup adds the carousel tags and attributes in the post context.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_adds_carousel_markup_for_post_context(): void {
+		$instance = $this->getPluginInstance();
+
+		$result = $instance->allow_carousel_markup( [], 'post' );
+
+		$this->assertTrue( $result['svg']['viewbox'] );
+		$this->assertTrue( $result['svg']['class'] );
+		$this->assertTrue( $result['path']['d'] );
+		$this->assertTrue( $result['template']['data-*'] );
+		$this->assertTrue( $result['div']['aria-roledescription'] );
+		$this->assertTrue( $result['div']['aria-valuemin'] );
+		$this->assertTrue( $result['div']['aria-valuemax'] );
+		$this->assertTrue( $result['span']['aria-atomic'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup keeps the attributes already allowed on a tag.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_preserves_existing_attributes(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [
+			'div' => [
+				'class' => true,
+				'role'  => true,
+			],
+			'svg' => [ 'stroke' => true ],
+			'p'   => [ 'align' => true ],
+		];
+
+		$result = $instance->allow_carousel_markup( $tags, 'post' );
+
+		$this->assertTrue( $result['div']['class'] );
+		$this->assertTrue( $result['div']['role'] );
+		$this->assertTrue( $result['div']['aria-roledescription'] );
+		$this->assertTrue( $result['svg']['stroke'] );
+		$this->assertTrue( $result['svg']['viewbox'] );
+		$this->assertSame( [ 'align' => true ], $result['p'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup keeps existing validation rules on overlapping attributes.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_preserves_existing_validation_rules(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [
+			'svg'  => [ 'width' => [ 'maxval' => 100 ] ],
+			'span' => [ 'aria-atomic' => [ 'valueless' => 'n' ] ],
+		];
+
+		$result = $instance->allow_carousel_markup( $tags, 'post' );
+
+		$this->assertSame( [ 'maxval' => 100 ], $result['svg']['width'] );
+		$this->assertSame( [ 'valueless' => 'n' ], $result['span']['aria-atomic'] );
+		$this->assertTrue( $result['svg']['viewbox'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup leaves other KSES contexts untouched.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_ignores_other_contexts(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [ 'a' => [ 'href' => true ] ];
+
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, 'pre_comment_content' ) );
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, 'strip' ) );
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, [ 'a' => [] ] ) );
 	}
 }
