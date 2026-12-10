@@ -146,7 +146,8 @@
 
 // Give slides a minimum visual height in the editor so they are
 // easy to click and populate. Does not affect the frontend.
-.rt-carousel .embla__slide {
+// Skip on vertical carousels so slidesPerView/height sizing is preserved.
+.rt-carousel:not([data-axis="y"]) .embla__slide {
 	min-height: 200px;
 }
 
