@@ -19,7 +19,7 @@ import { useCarouselObservers } from '../hooks/useCarouselObservers';
 import { DYNAMIC_LIST_CONTAINER_SELECTOR } from '../dynamic-list-selectors';
 import {
 	normalizeContainScroll,
-	applyTransitionOverrides,
+	applyStackedOverrides,
 	withReducedMotion,
 } from '../embla-options';
 
@@ -233,7 +233,7 @@ export default function Edit( {
 			const options = carouselOptions as any;
 
 			const emblaOptions = withReducedMotion(
-				applyTransitionOverrides(
+				applyStackedOverrides(
 					{
 						loop: options?.loop ?? false,
 						dragFree: options?.dragFree ?? false,
@@ -248,7 +248,7 @@ export default function Edit( {
 						watchSlides: false, // Gutenberg injects block UI nodes into .embla__container; Embla's built-in MutationObserver would call reInit() on those, corrupting slide order and transforms.
 						watchResize: false, // Replaced by a manual debounced ResizeObserver in useCarouselObservers.
 					},
-					options?.transition || 'slide',
+					{ transition: options?.transition || 'slide', useTabs: !! useTabs },
 				),
 				{ duration: 0 },
 			);
@@ -317,7 +317,7 @@ export default function Edit( {
 			emblaApiRef.current = undefined;
 			delete ( viewport as { [EMBLA_KEY]?: typeof embla } )[ EMBLA_KEY ];
 		};
-	}, [ setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions ] );
+	}, [ setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions, useTabs ] );
 
 	return (
 		<>

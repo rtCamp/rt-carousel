@@ -14,7 +14,7 @@ import {
 } from './dynamic-list-selectors';
 import {
 	normalizeContainScroll,
-	applyTransitionOverrides,
+	applyStackedOverrides,
 	withReducedMotion,
 } from './embla-options';
 
@@ -413,7 +413,7 @@ store( 'rt-carousel/carousel', {
 					}
 
 					const options: EmblaOptionsType = withReducedMotion(
-						applyTransitionOverrides(
+						applyStackedOverrides(
 							{
 								...rawOptions,
 								align,
@@ -422,7 +422,7 @@ store( 'rt-carousel/carousel', {
 								slidesToScroll,
 								container: dynamicListContainer || null,
 							},
-							context.transition,
+							{ transition: context.transition, useTabs: !! context.useTabs },
 						),
 						{ duration: 0 },
 					);
