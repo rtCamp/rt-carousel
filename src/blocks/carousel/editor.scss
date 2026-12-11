@@ -19,7 +19,7 @@
 	--rt-carousel-accent: var(--wp-admin-theme-color, #3858e9);
 
 	/* Ensure selectable area */
-	padding: 0.625rem;
+	padding-block: 0.625rem;
 	border: 1px dashed var(--rt-carousel-border-dashed);
 	box-sizing: border-box;
 
@@ -160,4 +160,15 @@
 // containing block of Overlay / Outside Controls instead of the carousel.
 .rt-carousel .block-editor-block-list__block:has(.rt-carousel-controls.is-style-overlay, .rt-carousel-controls.is-style-outside) {
 	position: static;
+}
+
+// Keep low specificity so Outside Controls' 3rem gutter wins in the editor.
+:where(.rt-carousel) {
+	padding-inline: 0.625rem;
+}
+
+// Keep Overlay / Outside buttons above slide blocks so they are easy to select.
+.rt-carousel-controls.is-style-overlay,
+.rt-carousel-controls.is-style-outside {
+	--rt-carousel-control-z: 20;
 }

@@ -54,8 +54,7 @@ export default function Edit() {
 		<div { ...blockProps } ref={ mergedRef }>
 			<button
 				className="rt-carousel-controls__btn rt-carousel-controls__btn--prev"
-				onClick={ ( e ) => {
-					e.stopPropagation();
+				onClick={ () => {
 					handleScroll( 'prev' );
 				} }
 				type="button"
@@ -66,8 +65,7 @@ export default function Edit() {
 			</button>
 			<button
 				className="rt-carousel-controls__btn rt-carousel-controls__btn--next"
-				onClick={ ( e ) => {
-					e.stopPropagation();
+				onClick={ () => {
 					handleScroll( 'next' );
 				} }
 				type="button"

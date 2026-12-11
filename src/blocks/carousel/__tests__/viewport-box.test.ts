@@ -74,6 +74,21 @@ describe( 'observeViewportBox', () => {
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '40px' );
 	} );
 
+	it( 'ignores editor block-list-appender when measuring slide content', () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML =
+			'<div class="embla__slide"><p class="content"></p><div class="block-list-appender"></div></div>';
+		const content = viewport.querySelector( '.content' )!;
+		const appender = viewport.querySelector( '.block-list-appender' )!;
+		jest.spyOn( content, 'getBoundingClientRect' ).mockReturnValue( { top: 124 + 20, bottom: 124 + 95, height: 75 } as DOMRect );
+		jest.spyOn( appender, 'getBoundingClientRect' ).mockReturnValue( { top: 124 + 176, bottom: 124 + 200, height: 24 } as DOMRect );
+
+		observeViewportBox( viewport );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '44px' );
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '75px' );
+	} );
+
 	it( 'ignores hidden slides', () => {
 		const { root, viewport } = setup();
 		viewport.innerHTML =
@@ -87,6 +102,21 @@ describe( 'observeViewportBox', () => {
 
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '104px' );
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '40px' );
+	} );
+
+	it( 'ignores editor block-list-appender when measuring slide content', () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML =
+			'<div class="embla__slide"><p class="content"></p><div class="block-list-appender"></div></div>';
+		const content = viewport.querySelector( '.content' )!;
+		const appender = viewport.querySelector( '.block-list-appender' )!;
+		jest.spyOn( content, 'getBoundingClientRect' ).mockReturnValue( { top: 124 + 20, bottom: 124 + 95, height: 75 } as DOMRect );
+		jest.spyOn( appender, 'getBoundingClientRect' ).mockReturnValue( { top: 124 + 176, bottom: 124 + 200, height: 24 } as DOMRect );
+
+		observeViewportBox( viewport );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '44px' );
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '75px' );
 	} );
 
 	it( 'resyncs after child-list changes in the carousel', async () => {

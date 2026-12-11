@@ -15,9 +15,15 @@ export const observeViewportBox = ( viewport: HTMLElement ): ( () => void ) => {
 		return () => {};
 	}
 
-	const slideBlocks = ( edge: 'firstElementChild' | 'lastElementChild' ) =>
+	const isContentChild = ( el: Element ) =>
+		! el.classList.contains( 'block-list-appender' );
+
+	const slideBlocks = ( edge: 'first' | 'last' ) =>
 		Array.from( viewport.querySelectorAll<HTMLElement>( CAROUSEL_SLIDE_SELECTOR ) )
-			.map( ( slide ) => slide[ edge ] )
+			.map( ( slide ) => {
+				const children = Array.from( slide.children ).filter( isContentChild );
+				return edge === 'first' ? children[ 0 ] : children[ children.length - 1 ];
+			} )
 			.filter( ( el ): el is Element => !! el );
 
 	const observer = new ResizeObserver( () => sync() );
@@ -34,8 +40,8 @@ export const observeViewportBox = ( viewport: HTMLElement ): ( () => void ) => {
 
 	const sync = () => {
 		const top = viewport.getBoundingClientRect().top;
-		const firsts = slideBlocks( 'firstElementChild' );
-		const lasts = slideBlocks( 'lastElementChild' );
+		const firsts = slideBlocks( 'first' );
+		const lasts = slideBlocks( 'last' );
 		// Hidden slides (the editor's non-active tabs) report an all-zero rect.
 		const visibleRects = ( els: Element[] ) =>
 			els.map( ( el ) => el.getBoundingClientRect() ).filter( ( rect ) => rect.width || rect.height );
