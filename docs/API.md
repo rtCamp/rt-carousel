@@ -59,7 +59,8 @@ The following properties are exposed in the Interactivity API context:
 
 | Property           | Type       | Description                                                                                          |
 | :----------------- | :--------- | :--------------------------------------------------------------------------------------------------- |
-| `isPlaying`        | `boolean`  | `true` if Autoplay is currently running.                                                             |
+| `transition`       | `'slide'` or `'fade'` | The active transition style; determines whether the Fade plugin is loaded.               |
+| `isPlaying`        | `boolean`  | `true` if Autoplay or Auto Scroll is currently running.                                              |
 | `timerIterationId` | `number`   | Increments every time the Autoplay timer resets (slide change). Bind to `key` to restart animations. |
 | `autoplay`         | `boolean` or `{ delay, ... }` | Autoplay config or `false` if disabled. |
 | `canScrollPrev`    | `boolean`  | `true` if there are previous slides (or looping).                                                    |
@@ -129,6 +130,9 @@ Gutenberg's `InnerBlocks` can isolate React Contexts, causing state sync issues 
 1. **Attach**: The Viewport component attaches the vanilla Embla instance directly to its DOM node using a Symbol key: `element[Symbol.for("rt-carousel.carousel")] = embla`.
 2. **Find**: Child components (Controls/Dots) attempt to find the API via Context first. If missing, they traverse the DOM up to the common wrapper (`.rt-carousel`) and then search for the sibling `.embla` viewport.
 3. **Bind**: A retry mechanism (`setTimeout` + `useEffect`) ensures the Viewport has finished initializing before binding listeners.
+
+### Reduced Motion
+When the visitor requests reduced motion (`prefers-reduced-motion: reduce`), slide changes are instant and Autoplay / Auto Scroll do not start. This is applied through Embla `breakpoints`, so it also follows changes to the setting while the page is open. The Dots and Progress blocks drop their CSS transitions under the same media query.
 
 ### Dots Implementation
 The Carousel Dots block demonstrates a pattern for iterating over data with the Interactivity API:

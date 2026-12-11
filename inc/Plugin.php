@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Rt_Carousel;
 
 use Rt_Carousel\Traits\Singleton;
+use WP_Block;
+use WP_HTML_Tag_Processor;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,6 +23,46 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Plugin {
 	use Singleton;
+
+	/**
+	 * Tags and attributes the carousel blocks save that KSES strips by default.
+	 *
+	 * Attribute names are lowercase because KSES lowercases them before the lookup.
+	 * See: https://github.com/rtCamp/rt-carousel/issues/218
+	 *
+	 * @var array<string, array<string, bool>>
+	 */
+	private const KSES_ALLOWED_MARKUP = [
+		// Controls: previous/next arrow icons.
+		'svg'      => [
+			'class'       => true,
+			'width'       => true,
+			'height'      => true,
+			'viewbox'     => true,
+			'fill'        => true,
+			'xmlns'       => true,
+			'aria-hidden' => true,
+			'focusable'   => true,
+		],
+		'path'     => [
+			'd'    => true,
+			'fill' => true,
+		],
+		// Dots and Tab List: the data-wp-each wrapper.
+		'template' => [
+			'data-*' => true,
+		],
+		// Carousel and Slide roles, Progress bar range.
+		'div'      => [
+			'aria-roledescription' => true,
+			'aria-valuemin'        => true,
+			'aria-valuemax'        => true,
+		],
+		// Carousel screen-reader live region.
+		'span'     => [
+			'aria-atomic' => true,
+		],
+	];
 
 	/**
 	 * Plugin constructor.
@@ -41,6 +83,9 @@ class Plugin {
 		add_action( 'init', [ $this, 'register_block_patterns' ] );
 		add_action( 'admin_notices', [ $this, 'legacy_plugin_notice' ] );
 		add_action( 'network_admin_notices', [ $this, 'legacy_plugin_notice' ] );
+		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'handle_lazy_load_images' ], 16, 3 );
+		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'mark_query_loop_slides' ] );
+		add_filter( 'wp_kses_allowed_html', [ $this, 'allow_carousel_markup' ], 10, 2 );
 	}
 
 	/**
@@ -129,6 +174,7 @@ class Plugin {
 	public function register_blocks(): void {
 		$blocks = [
 			'carousel',
+			'carousel/carousel-tab-list',
 			'carousel/controls',
 			'carousel/counter',
 			'carousel/dots',
@@ -260,5 +306,143 @@ class Plugin {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Add loading="lazy" to images in carousel slides.
+	 *
+	 * @param string         $block_content The block content.
+	 * @param array          $parsed_block  The parsed block.
+	 * @param \WP_Block|null $instance      The block instance.
+	 *
+	 * @return string Modified block content.
+	 */
+	public function handle_lazy_load_images( string $block_content, array $parsed_block, ?WP_Block $instance ): string {
+		// $instance was added in WP 5.9.0, if it's not available, return the block content unmodified.
+		if ( ! $instance ) {
+			return $block_content;
+		}
+
+		// Bail early if the lazyLoadImages setting is not set.
+		if ( ! isset( $instance->attributes['lazyLoadImages'] ) ) {
+			return $block_content;
+		}
+
+		$lazy_load = (bool) $instance->attributes['lazyLoadImages'];
+
+		// If lazy loading is disabled, return as-is.
+		if ( ! $lazy_load ) {
+			return $block_content;
+		}
+
+		// Use WP_HTML_Tag_Processor to add loading="lazy" to <img> tags.
+		$processor   = new WP_HTML_Tag_Processor( $block_content );
+		$slide_index = 0;
+
+		while ( $processor->next_tag() ) {
+			$tag = $processor->get_tag();
+
+			// Keep a track of the slide index to determine if an image is in the first slide or subsequent slides.
+			if ( 'DIV' === $tag && $processor->has_class( 'embla__slide' ) ) {
+				++$slide_index;
+			}
+
+			if ( 'IMG' !== $tag || null !== $processor->get_attribute( 'loading' ) ) {
+				continue;
+			}
+
+			// The first slide's image loads eager (LCP); subsequent slides load lazy.
+			if ( 1 === $slide_index ) {
+				$processor->set_attribute( 'loading', 'eager' );
+				$processor->set_attribute( 'fetchpriority', 'high' );
+				continue;
+			}
+
+			$processor->set_attribute( 'loading', 'lazy' );
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Add the active-slide directives to Query Loop and Terms Query slides.
+	 *
+	 * The Slide block ships these directives in its saved markup; query and term loop items carry
+	 * none, so the runtime never marks them. See: https://github.com/rtCamp/rt-carousel/issues/179
+	 *
+	 * @param string $block_content The carousel's rendered HTML.
+	 *
+	 * @return string The filtered HTML.
+	 */
+	public function mark_query_loop_slides( string $block_content ): string {
+		if ( ! str_contains( $block_content, 'wp-block-post-template' ) && ! str_contains( $block_content, 'wp-block-term-template' ) ) {
+			return $block_content;
+		}
+
+		// WordPress 6.6, the plugin's floor, always has the HTML Processor; the unit harness stubs only the Tag Processor.
+		$processor = class_exists( \WP_HTML_Processor::class )
+			? \WP_HTML_Processor::create_fragment( $block_content )
+			: new WP_HTML_Tag_Processor( $block_content );
+
+		if ( null === $processor ) {
+			return $block_content;
+		}
+
+		while ( $processor->next_tag() ) {
+			if ( 'LI' !== $processor->get_tag() ) {
+				continue;
+			}
+
+			if ( ! $processor->has_class( 'wp-block-post' ) && ! $processor->has_class( 'wp-block-term' ) ) {
+				continue;
+			}
+
+			if (
+				null !== $processor->get_attribute( 'data-wp-interactive' )
+				|| null !== $processor->get_attribute( 'data-wp-class--is-active' )
+				|| null !== $processor->get_attribute( 'data-wp-bind--aria-current' )
+			) {
+				continue;
+			}
+
+			// Depth one is the carousel's own track; a loop nested inside a slide keeps its items untouched.
+			if (
+				$processor instanceof \WP_HTML_Processor
+				&& 1 !== count( array_keys( $processor->get_breadcrumbs(), 'LI', true ) )
+			) {
+				continue;
+			}
+
+			$processor->set_attribute( 'data-wp-interactive', 'rt-carousel/carousel' );
+			$processor->set_attribute( 'data-wp-class--is-active', 'callbacks.isSlideActive' );
+			$processor->set_attribute( 'data-wp-bind--aria-current', 'callbacks.isSlideActive' );
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Allow the carousel blocks' saved markup through KSES.
+	 *
+	 * Saves by users without `unfiltered_html` and `wp_kses_post()` calls use the 'post' context.
+	 * Without this, the arrow icons, ARIA attributes and Interactivity API templates are stripped,
+	 * which empties the controls and marks the blocks invalid in the editor.
+	 *
+	 * @param array<string, array<string, mixed>> $tags    Allowed tags and their attribute rules.
+	 * @param string|array                        $context KSES context.
+	 *
+	 * @return array<string, array<string, mixed>> Filtered allowed tags.
+	 */
+	public function allow_carousel_markup( array $tags, $context ): array {
+		if ( 'post' !== $context ) {
+			return $tags;
+		}
+
+		foreach ( self::KSES_ALLOWED_MARKUP as $tag => $attributes ) {
+			$existing     = isset( $tags[ $tag ] ) && is_array( $tags[ $tag ] ) ? $tags[ $tag ] : [];
+			$tags[ $tag ] = $existing + $attributes;
+		}
+
+		return $tags;
 	}
 }

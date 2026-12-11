@@ -1,10 +1,10 @@
-=== rtCarousel ===
+=== rtCarousel – Flexible Carousel & Slider Block for Images, Videos, Testimonials & More ===
 Contributors: rtcamp, iamdanih17, immasud, gagan0123, up1512001, mi5t4n, aviral89, vishal4669, imrraaj, aishwarryapande
 Tags: carousel, slider, block, interactivity-api, embla
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 8.2
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ A modular, high-performance carousel block for WordPress, powered by the Interac
 * **High Performance** – Powered by Embla Carousel v8
 * **Interactivity API** – Reactive state management with zero hydration overhead
 * **Query Loop Support** – Each post in a Query Loop becomes a slide automatically
-* **Accessibility** – W3C-compliant roles, labels, and keyboard navigation
+* **Accessibility** – W3C-compliant roles, labels, keyboard navigation, and reduced-motion support
 * **RTL Support** – Built-in support for Right-to-Left languages
 
 = Block Components =
@@ -69,7 +69,7 @@ Yes. Add a Query Loop inside the Carousel Viewport, and each post becomes a slid
 
 = Is it accessible? =
 
-Yes. The carousel follows W3C accessibility guidelines with proper ARIA roles, labels, and full keyboard navigation.
+Yes. The carousel follows W3C accessibility guidelines with proper ARIA roles, labels, and full keyboard navigation. It also respects the reduced-motion setting: slides, dots and the progress bar change without animation, and Autoplay / Auto Scroll do not start.
 
 = Can I have multiple carousels on the same page? =
 
@@ -84,6 +84,21 @@ rtCarousel is the successor to Carousel Kit. Simply install and activate rtCarou
 1. Carousel block in the editor with multiple slides
 
 == Changelog ==
+
+= 2.1.0 =
+* New: add fade transition option.
+* New: add Embla Auto Scroll plugin support with editor controls.
+* New: Add LazyLoadImages toggle to Carousel block with per-slide override option.
+* New: Added carousel tabs mode.
+* Tweak: Add logic to reset autoplay and autoscroll on carousel interaction.
+* Tweak: Fixes issues with tab not able to edit tab title and also removes tab lists when tabs are toggled off.
+* Tweak: Mark query loop slides with the active-slide directives.
+* Tweak: Improve Auto Scroll UX and enforce compatible transition settings.
+* Tweak: Add logic to reset autoplay and autoscroll on carousel interaction.
+
+= 2.0.3 =
+* Tweak: Update plugin display name to a more descriptive title for discoverability.
+
 
 = 2.0.2 =
 * New: Carousel Counter block with an accessible current/total slide indicator

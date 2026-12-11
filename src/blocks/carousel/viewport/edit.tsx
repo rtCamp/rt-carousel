@@ -13,10 +13,15 @@ import type { CarouselViewportAttributes, BlockEditorSelectors } from '../types'
 import { useContext, useEffect, useRef, useCallback, useState } from '@wordpress/element';
 import { useMergeRefs } from '@wordpress/compose';
 import { EditorCarouselContext } from '../editor-context';
-import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
+import EmblaCarousel, { type EmblaCarouselType, type EmblaPluginType } from 'embla-carousel';
+import Fade from 'embla-carousel-fade';
 import { useCarouselObservers } from '../hooks/useCarouselObservers';
 import { DYNAMIC_LIST_CONTAINER_SELECTOR } from '../dynamic-list-selectors';
-import { normalizeContainScroll } from '../embla-options';
+import {
+	normalizeContainScroll,
+	applyStackedOverrides,
+	withReducedMotion,
+} from '../embla-options';
 
 const EMBLA_KEY = Symbol.for( 'carousel-system.carousel' );
 
@@ -26,7 +31,7 @@ export default function Edit( {
 	clientId: string;
 	attributes: CarouselViewportAttributes;
 } ) {
-	const { setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions } = useContext(
+	const { setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions, setSelectedIndex, useTabs } = useContext(
 		EditorCarouselContext,
 	);
 
@@ -145,7 +150,7 @@ export default function Edit( {
 			style: {
 				height: carouselOptions?.axis === 'y' ? 'auto' : undefined,
 				minHeight: carouselOptions?.axis === 'y' ? '100%' : undefined,
-				flexDirection: ( carouselOptions?.axis === 'y' ? 'column' : 'row' ) as React.CSSProperties[ 'flexDirection' ],
+				flexDirection: carouselOptions?.axis === 'y' ? ( 'column' as const ) : ( 'row' as const ),
 			},
 		},
 		{
@@ -177,14 +182,30 @@ export default function Edit( {
 		if ( selectedSlideIndex < 0 ) {
 			return;
 		}
+		// In tabs mode, selectedIndex must be driven directly from tree-view
+		// selection because Embla cannot scroll to hidden (0-width) slides.
+		// In carousel mode, selectedIndex tracks Embla's scroll position via
+		// the 'select' event handler in carousel/edit.tsx — don't override it.
+		if ( useTabs ) {
+			setSelectedIndex( selectedSlideIndex );
+			return; // No Embla scroll in tabs mode — slides are display:none.
+		}
 		const id = requestAnimationFrame( () => {
 			const api = emblaApiRef.current;
-			if ( api && api.selectedScrollSnap() !== selectedSlideIndex ) {
-				api.scrollTo( selectedSlideIndex );
+			if ( ! api ) {
+				return;
+			}
+			// scrollTo()/selectedScrollSnap() use snap indexes; with slidesToScroll > 1
+			// one snap holds several slides, so map the slide to its snap first.
+			const snapIndex = api
+				.internalEngine()
+				.slideRegistry.findIndex( ( slides ) => slides.includes( selectedSlideIndex ) );
+			if ( snapIndex > -1 && api.selectedScrollSnap() !== snapIndex ) {
+				api.scrollTo( snapIndex );
 			}
 		} );
 		return () => cancelAnimationFrame( id );
-	}, [ selectedSlideIndex ] );
+	}, [ selectedSlideIndex, setSelectedIndex, useTabs ] );
 
 	/**
 	 * Core Embla initialisation effect.
@@ -211,19 +232,30 @@ export default function Edit( {
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const options = carouselOptions as any;
 
-			embla = EmblaCarousel( viewport, {
-				loop: options?.loop ?? false,
-				dragFree: options?.dragFree ?? false,
-				containScroll: normalizeContainScroll( options?.containScroll ),
-				axis: options?.axis || 'x',
-				align: options?.align || 'start',
-				direction: options?.direction || 'ltr',
-				slidesToScroll: options?.slidesToScroll || 1,
-				container: dynamicListContainer || undefined,
-				watchDrag: false, // Clicks in slide gaps must not trigger Embla scroll in the editor.
-				watchSlides: false, // Gutenberg injects block UI nodes into .embla__container; Embla's built-in MutationObserver would call reInit() on those, corrupting slide order and transforms.
-				watchResize: false, // Replaced by a manual debounced ResizeObserver in useCarouselObservers.
-			} );
+			const emblaOptions = withReducedMotion(
+				applyStackedOverrides(
+					{
+						loop: options?.loop ?? false,
+						dragFree: options?.dragFree ?? false,
+						containScroll: normalizeContainScroll( options?.containScroll ),
+						axis: options?.axis || 'x',
+						align: options?.align || 'start',
+						direction: options?.direction || 'ltr',
+						slidesToScroll: options?.slidesToScroll || 1,
+						duration: options?.duration,
+						container: dynamicListContainer || undefined,
+						watchDrag: false, // Clicks in slide gaps must not trigger Embla scroll in the editor.
+						watchSlides: false, // Gutenberg injects block UI nodes into .embla__container; Embla's built-in MutationObserver would call reInit() on those, corrupting slide order and transforms.
+						watchResize: false, // Replaced by a manual debounced ResizeObserver in useCarouselObservers.
+					},
+					{ transition: options?.transition || 'slide', useTabs: !! useTabs },
+				),
+				{ duration: 0 },
+			);
+
+			const plugins: EmblaPluginType[] = options?.transition === 'fade' ? [ Fade() ] : [];
+
+			embla = EmblaCarousel( viewport, emblaOptions, plugins );
 
 			( viewport as { [EMBLA_KEY]?: typeof embla } )[ EMBLA_KEY ] = embla;
 			emblaApiRef.current = embla;
@@ -285,7 +317,7 @@ export default function Edit( {
 			emblaApiRef.current = undefined;
 			delete ( viewport as { [EMBLA_KEY]?: typeof embla } )[ EMBLA_KEY ];
 		};
-	}, [ setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions ] );
+	}, [ setEmblaApi, setCanScrollPrev, setCanScrollNext, carouselOptions, useTabs ] );
 
 	return (
 		<>

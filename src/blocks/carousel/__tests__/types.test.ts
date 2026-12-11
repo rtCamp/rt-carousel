@@ -12,12 +12,13 @@
  * @package
  */
 
-import type { CarouselAttributes, CarouselContext } from '../types';
+import { findBlockDeep, findAllBlocksDeep, type CarouselAttributes, type CarouselContext } from '../types';
 
 describe( 'CarouselAttributes Type', () => {
 	describe( 'Structure Validation', () => {
 		it( 'should accept valid complete attributes', () => {
 			const attributes: CarouselAttributes = {
+				transition: 'fade',
 				loop: true,
 				dragFree: false,
 				carouselAlign: 'center',
@@ -33,6 +34,14 @@ describe( 'CarouselAttributes Type', () => {
 				ariaLabel: 'Image carousel',
 				slideGap: 16,
 				slidesToScroll: '1',
+				useTabs: false,
+				lazyLoadImages: true,
+				autoScroll: false,
+				autoScrollSpeed: 2,
+				autoScrollDirection: 'forward',
+				autoScrollStartDelay: 1000,
+				autoScrollStopOnInteraction: true,
+				autoScrollStopOnMouseEnter: false,
 			};
 
 			expect( attributes ).toBeDefined();
@@ -43,6 +52,7 @@ describe( 'CarouselAttributes Type', () => {
 
 		it( 'should have all required properties', () => {
 			const attributes: CarouselAttributes = {
+				transition: 'slide',
 				loop: false,
 				dragFree: true,
 				carouselAlign: 'start',
@@ -58,10 +68,20 @@ describe( 'CarouselAttributes Type', () => {
 				ariaLabel: '',
 				slideGap: 0,
 				slidesToScroll: 'auto',
+				slidesPerView: 3,
+				useTabs: false,
+				lazyLoadImages: false,
+				autoScroll: false,
+				autoScrollSpeed: 2,
+				autoScrollDirection: 'forward',
+				autoScrollStartDelay: 1000,
+				autoScrollStopOnInteraction: true,
+				autoScrollStopOnMouseEnter: false,
 			};
 
 			// Verify all keys exist
 			const requiredKeys = [
+				'transition',
 				'loop',
 				'dragFree',
 				'carouselAlign',
@@ -77,12 +97,31 @@ describe( 'CarouselAttributes Type', () => {
 				'ariaLabel',
 				'slideGap',
 				'slidesToScroll',
+				'slidesPerView',
+				'useTabs',
+				'lazyLoadImages',
+				'autoScroll',
+				'autoScrollSpeed',
+				'autoScrollDirection',
+				'autoScrollStartDelay',
+				'autoScrollStopOnInteraction',
+				'autoScrollStopOnMouseEnter',
 			];
 
 			requiredKeys.forEach( ( key ) => {
 				expect( attributes ).toHaveProperty( key );
 			} );
 		} );
+	} );
+
+	describe( 'Transition Options', () => {
+		it.each( [ 'slide', 'fade' ] as const )(
+			'should accept transition value: %s',
+			( transition ) => {
+				const attributes: Partial< CarouselAttributes > = { transition };
+				expect( attributes.transition ).toBe( transition );
+			},
+		);
 	} );
 
 	describe( 'Alignment Options', () => {
@@ -240,6 +279,7 @@ describe( 'CarouselContext Type', () => {
 	describe( 'Autoplay State', () => {
 		it( 'should accept context with autoplay disabled', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {
 					loop: false,
 					align: 'start',
@@ -254,6 +294,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 2,
 				ariaLabelPattern: 'Go to slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.autoplay ).toBe( false );
@@ -262,6 +303,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should accept context with autoplay configuration object', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {
 					loop: true,
 					align: 'center',
@@ -280,6 +322,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0.5,
 				slideCount: 3,
 				ariaLabelPattern: 'Slide %d of 3',
+				autoScroll: false,
 			};
 
 			expect( context.autoplay ).not.toBe( false );
@@ -296,6 +339,7 @@ describe( 'CarouselContext Type', () => {
 	describe( 'Scroll State Management', () => {
 		it( 'should track first slide state correctly', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: { loop: false },
 				autoplay: false,
 				isPlaying: false,
@@ -307,6 +351,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 3,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.selectedIndex ).toBe( 0 );
@@ -316,6 +361,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should track middle slide state correctly', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: { loop: false },
 				autoplay: false,
 				isPlaying: false,
@@ -327,6 +373,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0.5,
 				slideCount: 3,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.selectedIndex ).toBe( 1 );
@@ -336,6 +383,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should track last slide state correctly', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: { loop: false },
 				autoplay: false,
 				isPlaying: false,
@@ -347,6 +395,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 1,
 				slideCount: 3,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.selectedIndex ).toBe( 2 );
@@ -356,6 +405,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should handle single slide carousel', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -367,6 +417,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 1,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.scrollSnaps ).toHaveLength( 1 );
@@ -378,6 +429,7 @@ describe( 'CarouselContext Type', () => {
 	describe( 'Timer and Animation State', () => {
 		it( 'should track timerIterationId for animation resets', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: { delay: 3000, stopOnInteraction: true, stopOnMouseEnter: false },
 				isPlaying: true,
@@ -389,6 +441,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 1,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.timerIterationId ).toBe( 5 );
@@ -400,6 +453,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should have initial timerIterationId of 0', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -411,6 +465,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.timerIterationId ).toBe( 0 );
@@ -422,6 +477,7 @@ describe( 'CarouselContext Type', () => {
 			const element = document.createElement( 'div' );
 
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -434,6 +490,7 @@ describe( 'CarouselContext Type', () => {
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
 				ref: element,
+				autoScroll: false,
 			};
 
 			expect( context.ref ).toBe( element );
@@ -442,6 +499,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should allow null ref', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -454,6 +512,7 @@ describe( 'CarouselContext Type', () => {
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
 				ref: null,
+				autoScroll: false,
 			};
 
 			expect( context.ref ).toBeNull();
@@ -461,6 +520,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should work without ref property', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -472,6 +532,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.ref ).toBeUndefined();
@@ -481,6 +542,7 @@ describe( 'CarouselContext Type', () => {
 	describe( 'Embla Options Integration', () => {
 		it( 'should accept slidesToScroll as number in options', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {
 					loop: true,
 					slidesToScroll: 2,
@@ -495,6 +557,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.options.slidesToScroll ).toBe( 2 );
@@ -502,6 +565,7 @@ describe( 'CarouselContext Type', () => {
 
 		it( 'should accept slidesToScroll as "auto" in options', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {
 					loop: true,
 					slidesToScroll: 'auto',
@@ -516,6 +580,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.options.slidesToScroll ).toBe( 'auto' );
@@ -533,6 +598,7 @@ describe( 'CarouselContext Type', () => {
 
 			patterns.forEach( ( pattern ) => {
 				const context: CarouselContext = {
+					transition: 'slide',
 					options: {},
 					autoplay: false,
 					isPlaying: false,
@@ -544,6 +610,7 @@ describe( 'CarouselContext Type', () => {
 					scrollProgress: 0,
 					slideCount: 0,
 					ariaLabelPattern: pattern,
+					autoScroll: false,
 				};
 
 				expect( context.ariaLabelPattern ).toBe( pattern );
@@ -554,6 +621,7 @@ describe( 'CarouselContext Type', () => {
 	describe( 'Scroll Snaps Array', () => {
 		it( 'should accept empty scrollSnaps array', () => {
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -565,6 +633,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 0,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.scrollSnaps ).toHaveLength( 0 );
@@ -580,6 +649,7 @@ describe( 'CarouselContext Type', () => {
 			];
 
 			const context: CarouselContext = {
+				transition: 'slide',
 				options: {},
 				autoplay: false,
 				isPlaying: false,
@@ -591,6 +661,7 @@ describe( 'CarouselContext Type', () => {
 				scrollProgress: 0,
 				slideCount: 5,
 				ariaLabelPattern: 'Slide %d',
+				autoScroll: false,
 			};
 
 			expect( context.scrollSnaps ).toHaveLength( 5 );
@@ -598,5 +669,80 @@ describe( 'CarouselContext Type', () => {
 				expect( snap.index ).toBe( i );
 			} );
 		} );
+	} );
+} );
+
+describe( 'findBlockDeep', () => {
+	it( 'returns the first top-level match', () => {
+		const tree = [
+			{ name: 'a', clientId: '1', innerBlocks: [] },
+			{ name: 'b', clientId: '2', innerBlocks: [] },
+		];
+		expect( findBlockDeep( tree, 'b' )?.clientId ).toBe( '2' );
+	} );
+
+	it( 'descends into innerBlocks depth-first', () => {
+		const tree = [
+			{
+				name: 'a',
+				clientId: '1',
+				innerBlocks: [
+					{ name: 'c', clientId: '3', innerBlocks: [] },
+				],
+			},
+			{ name: 'b', clientId: '2', innerBlocks: [] },
+		];
+		expect( findBlockDeep( tree, 'c' )?.clientId ).toBe( '3' );
+	} );
+
+	it( 'returns the shallowest match, not a deeper namesake', () => {
+		// DFS returns first hit; parent visited before its child.
+		const tree = [
+			{
+				name: 'x',
+				clientId: 'outer',
+				innerBlocks: [
+					{ name: 'x', clientId: 'inner', innerBlocks: [] },
+				],
+			},
+		];
+		expect( findBlockDeep( tree, 'x' )?.clientId ).toBe( 'outer' );
+	} );
+
+	it( 'returns undefined when no block matches', () => {
+		const tree = [ { name: 'a', clientId: '1', innerBlocks: [] } ];
+		expect( findBlockDeep( tree, 'missing' ) ).toBeUndefined();
+	} );
+
+	it( 'handles empty trees', () => {
+		expect( findBlockDeep( [], 'a' ) ).toBeUndefined();
+	} );
+
+	it( 'handles blocks without innerBlocks', () => {
+		const tree = [ { name: 'a', clientId: '1' } ];
+		expect( findBlockDeep( tree, 'a' )?.clientId ).toBe( '1' );
+	} );
+} );
+
+describe( 'findAllBlocksDeep', () => {
+	it( 'returns all matching blocks at all nesting levels', () => {
+		const tree = [
+			{
+				name: 'target',
+				clientId: '1',
+				innerBlocks: [
+					{ name: 'other', clientId: '2', innerBlocks: [] },
+					{ name: 'target', clientId: '3', innerBlocks: [] },
+				],
+			},
+			{ name: 'target', clientId: '4', innerBlocks: [] },
+		];
+		const matches = findAllBlocksDeep( tree, 'target' );
+		expect( matches.map( ( b ) => b.clientId ) ).toEqual( [ '1', '3', '4' ] );
+	} );
+
+	it( 'returns empty array when no blocks match', () => {
+		const tree = [ { name: 'a', clientId: '1', innerBlocks: [] } ];
+		expect( findAllBlocksDeep( tree, 'missing' ) ).toEqual( [] );
 	} );
 } );

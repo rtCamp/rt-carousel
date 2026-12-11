@@ -9,6 +9,7 @@ The parent block acts as the controller and wrapper. It handles configuration, s
 
 | Attribute                   | Type    | Default       | Description                                 |
 | :-------------------------- | :------ | :------------ | :------------------------------------------ |
+| `transition`                | string  | `'slide'`     | Transition style: `'slide'` or `'fade'`. When `'fade'`, `carouselAlign`, `containScroll`, `dragFree`, and `slidesToScroll` are overridden at runtime (center/false/false/1). |
 | `loop`                      | boolean | `false`       | Infinite scrolling.                         |
 | `dragFree`                  | boolean | `false`       | Momentum scrolling.                         |
 | `carouselAlign`             | string  | `'start'`     | Slide alignment (`start`, `center`, `end`). |
@@ -23,6 +24,13 @@ The parent block acts as the controller and wrapper. It handles configuration, s
 | `axis`                      | string  | `'x'`         | Carousel axis direction (`'x'` for horizontal, `'y'` for vertical). |
 | `direction`                 | string  | `'ltr'`       | Carousel item direction: `'ltr'` (left-to-right) or `'rtl'` (right-to-left). |
 | `slidesToScroll`            | number  | `1`           | Number of slides to scroll per navigation action. |
+| `slidesPerView`             | number  | unset         | Number of slides visible at once (1–6). Gap-aware, and overrides the column block styles and Post/Terms Template grid columns. Applies the same count across all viewport widths. Leave unset to use those instead. Ignored for the `'fade'` transition and in tabs mode. |
+| `lazyLoadImages`            | boolean | `true`        | Add `loading="lazy"` to images in slides after the first (the first slide's images are always `eager` for LCP). |
+
+---
+
+### Child Block: `carousel-kit/carousel-slide`
+The child block that serves as a container for individual slide content. Each slide can display custom blocks as defined by the parent's `allowedSlideBlocks` configuration.
 
 ---
 
