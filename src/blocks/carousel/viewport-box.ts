@@ -18,13 +18,44 @@ export const observeViewportBox = ( viewport: HTMLElement ): ( () => void ) => {
 	const isContentChild = ( el: Element ) =>
 		! el.classList.contains( 'block-list-appender' );
 
+	const getOwnedSlides = () => {
+		const slides = Array.from(
+			viewport.querySelectorAll<HTMLElement>( CAROUSEL_SLIDE_SELECTOR ),
+		).filter( ( slide ) => slide.closest( '.rt-carousel' ) === root );
+
+		if ( root.getAttribute( 'data-is-tabs' ) === 'true' ) {
+			const activeSlides = slides.filter( ( slide ) =>
+				slide.classList.contains( 'is-active' ),
+			);
+			if ( activeSlides.length > 0 ) {
+				return activeSlides;
+			}
+		}
+
+		return slides;
+	};
+
 	const slideBlocks = ( edge: 'first' | 'last' ) =>
-		Array.from( viewport.querySelectorAll<HTMLElement>( CAROUSEL_SLIDE_SELECTOR ) )
+		getOwnedSlides()
 			.map( ( slide ) => {
 				const children = Array.from( slide.children ).filter( isContentChild );
 				return edge === 'first' ? children[ 0 ] : children[ children.length - 1 ];
 			} )
 			.filter( ( el ): el is Element => !! el );
+
+	const syncOutsideControlsFlag = () => {
+		const hasOwnOutsideControls = Array.from(
+			root.querySelectorAll( '.rt-carousel-controls.is-style-outside' ),
+		).some( ( el ) => el.closest( '.rt-carousel' ) === root );
+
+		if ( hasOwnOutsideControls ) {
+			if ( root.getAttribute( 'data-outside-controls' ) !== 'true' ) {
+				root.setAttribute( 'data-outside-controls', 'true' );
+			}
+		} else if ( root.hasAttribute( 'data-outside-controls' ) ) {
+			root.removeAttribute( 'data-outside-controls' );
+		}
+	};
 
 	const observer = new ResizeObserver( () => sync() );
 
@@ -39,6 +70,7 @@ export const observeViewportBox = ( viewport: HTMLElement ): ( () => void ) => {
 	} );
 
 	const sync = () => {
+		syncOutsideControlsFlag();
 		const top = viewport.getBoundingClientRect().top;
 		const firsts = slideBlocks( 'first' );
 		const lasts = slideBlocks( 'last' );
@@ -63,7 +95,12 @@ export const observeViewportBox = ( viewport: HTMLElement ): ( () => void ) => {
 
 	observer.observe( viewport );
 	observer.observe( root );
-	mutations.observe( root, { childList: true, subtree: true } );
+	mutations.observe( root, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: [ 'class' ],
+	} );
 	sync();
 
 	return () => {

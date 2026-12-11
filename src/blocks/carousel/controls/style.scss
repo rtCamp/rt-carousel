@@ -72,14 +72,14 @@
 	padding-inline: var(--rt-carousel-control-inset, 0.5rem);
 }
 
-.rt-carousel:where(:not([data-axis="y"]):has(.rt-carousel-controls.is-style-outside)) {
+.rt-carousel:where(:not([data-axis="y"])[data-outside-controls="true"]) {
 	box-sizing: border-box;
 	padding-inline: var(--rt-carousel-control-gutter, 3rem);
 }
 
 @media (max-width: 600px) {
 
-	.rt-carousel:where(:not([data-axis="y"]):has(.rt-carousel-controls.is-style-outside)) {
+	.rt-carousel:where(:not([data-axis="y"])[data-outside-controls="true"]) {
 		padding-inline: var(--rt-carousel-control-gutter-mobile, calc(var(--rt-carousel-control-size, 2.5rem) + 0.25rem));
 	}
 }

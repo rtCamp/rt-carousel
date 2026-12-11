@@ -89,6 +89,60 @@ describe( 'observeViewportBox', () => {
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '75px' );
 	} );
 
+	it( 'scopes data-outside-controls to the owning carousel', () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML =
+			'<div class="embla__slide"><div class="rt-carousel"><div class="rt-carousel-controls is-style-outside"></div></div></div>';
+
+		observeViewportBox( viewport );
+		expect( root.hasAttribute( 'data-outside-controls' ) ).toBe( false );
+
+		const ownControls = document.createElement( 'div' );
+		ownControls.className = 'rt-carousel-controls is-style-outside';
+		root.appendChild( ownControls );
+		callback( [], {} as ResizeObserver );
+
+		expect( root.getAttribute( 'data-outside-controls' ) ).toBe( 'true' );
+	} );
+
+	it( 'measures only the active tab panel in tabs mode even when inactive panels have nonzero rects', () => {
+		const { root, viewport } = setup();
+		root.setAttribute( 'data-is-tabs', 'true' );
+		viewport.innerHTML =
+			'<div class="embla__slide is-active"><p class="active"></p></div><div class="embla__slide"><p class="inactive"></p></div>';
+		const active = viewport.querySelector( '.active' )!;
+		const inactive = viewport.querySelector( '.inactive' )!;
+		jest.spyOn( active, 'getBoundingClientRect' ).mockReturnValue( { top: 124, bottom: 124 + 40, height: 40, width: 200 } as DOMRect );
+		jest.spyOn( inactive, 'getBoundingClientRect' ).mockReturnValue( { top: 124, bottom: 124 + 200, height: 200, width: 200 } as DOMRect );
+
+		observeViewportBox( viewport );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '40px' );
+	} );
+
+	it( 'resyncs when a slide class changes (e.g. vertical alignment or active tab)', async () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML = '<div class="embla__slide"><p class="content"></p></div>';
+		const slide = viewport.querySelector( '.embla__slide' )!;
+		const content = viewport.querySelector( '.content' )!;
+		let top = 124;
+		jest.spyOn( content, 'getBoundingClientRect' ).mockImplementation( () => ( {
+			top,
+			bottom: top + 40,
+			height: 40,
+			width: 200,
+		} ) as DOMRect );
+
+		observeViewportBox( viewport );
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '24px' );
+
+		top = 204;
+		slide.classList.add( 'is-vertically-aligned-center' );
+		await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '104px' );
+	} );
+
 	it( 'ignores hidden slides', () => {
 		const { root, viewport } = setup();
 		viewport.innerHTML =
@@ -117,6 +171,60 @@ describe( 'observeViewportBox', () => {
 
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '44px' );
 		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '75px' );
+	} );
+
+	it( 'scopes data-outside-controls to the owning carousel', () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML =
+			'<div class="embla__slide"><div class="rt-carousel"><div class="rt-carousel-controls is-style-outside"></div></div></div>';
+
+		observeViewportBox( viewport );
+		expect( root.hasAttribute( 'data-outside-controls' ) ).toBe( false );
+
+		const ownControls = document.createElement( 'div' );
+		ownControls.className = 'rt-carousel-controls is-style-outside';
+		root.appendChild( ownControls );
+		callback( [], {} as ResizeObserver );
+
+		expect( root.getAttribute( 'data-outside-controls' ) ).toBe( 'true' );
+	} );
+
+	it( 'measures only the active tab panel in tabs mode even when inactive panels have nonzero rects', () => {
+		const { root, viewport } = setup();
+		root.setAttribute( 'data-is-tabs', 'true' );
+		viewport.innerHTML =
+			'<div class="embla__slide is-active"><p class="active"></p></div><div class="embla__slide"><p class="inactive"></p></div>';
+		const active = viewport.querySelector( '.active' )!;
+		const inactive = viewport.querySelector( '.inactive' )!;
+		jest.spyOn( active, 'getBoundingClientRect' ).mockReturnValue( { top: 124, bottom: 124 + 40, height: 40, width: 200 } as DOMRect );
+		jest.spyOn( inactive, 'getBoundingClientRect' ).mockReturnValue( { top: 124, bottom: 124 + 200, height: 200, width: 200 } as DOMRect );
+
+		observeViewportBox( viewport );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-block-size' ) ).toBe( '40px' );
+	} );
+
+	it( 'resyncs when a slide class changes (e.g. vertical alignment or active tab)', async () => {
+		const { root, viewport } = setup();
+		viewport.innerHTML = '<div class="embla__slide"><p class="content"></p></div>';
+		const slide = viewport.querySelector( '.embla__slide' )!;
+		const content = viewport.querySelector( '.content' )!;
+		let top = 124;
+		jest.spyOn( content, 'getBoundingClientRect' ).mockImplementation( () => ( {
+			top,
+			bottom: top + 40,
+			height: 40,
+			width: 200,
+		} ) as DOMRect );
+
+		observeViewportBox( viewport );
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '24px' );
+
+		top = 204;
+		slide.classList.add( 'is-vertically-aligned-center' );
+		await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+
+		expect( root.style.getPropertyValue( '--rt-carousel-viewport-offset' ) ).toBe( '104px' );
 	} );
 
 	it( 'resyncs after child-list changes in the carousel', async () => {
