@@ -35,6 +35,11 @@
 	gap: var(--rt-carousel-gap, 0);
 }
 
+:where(.rt-carousel) .embla .wp-block-post-template,
+:where(.rt-carousel) .embla .wp-block-term-template {
+	gap: var(--wp--style--block-gap, var(--rt-carousel-gap, 0));
+}
+
 /* Ensure intermediate wrappers don't shrink */
 :where(.rt-carousel) .embla .wp-block-query,
 :where(.rt-carousel) .embla .wp-block-terms-query {
