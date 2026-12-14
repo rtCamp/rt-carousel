@@ -85,6 +85,7 @@ class Plugin {
 		add_action( 'network_admin_notices', [ $this, 'legacy_plugin_notice' ] );
 		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'handle_lazy_load_images' ], 16, 3 );
 		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'mark_query_loop_slides' ] );
+		add_filter( 'render_block_core/term-template', [ $this, 'add_term_template_columns_class' ], 10, 2 );
 		add_filter( 'wp_kses_allowed_html', [ $this, 'allow_carousel_markup' ], 10, 2 );
 	}
 
@@ -419,6 +420,51 @@ class Plugin {
 		}
 
 		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Add the columns-{N} class to Term Template blocks using a grid layout.
+	 *
+	 * Core's Post Template adds `columns-N` from `layout.columnCount`, whereas core's
+	 * Term Template does not. Adding it here keeps carousel grid presets consistent
+	 * for both Query Loop and Terms Query blocks. See: https://github.com/rtCamp/rt-carousel/issues/210
+	 *
+	 * @param string $block_content The block's rendered HTML.
+	 * @param array  $parsed_block  The parsed block array.
+	 *
+	 * @return string The filtered HTML.
+	 */
+	public function add_term_template_columns_class( string $block_content, array $parsed_block ): string {
+		$layout = $parsed_block['attrs']['layout'] ?? null;
+
+		if ( ! is_array( $layout ) || ( $layout['type'] ?? '' ) !== 'grid' ) {
+			return $block_content;
+		}
+
+		$column_count = isset( $layout['columnCount'] ) && is_numeric( $layout['columnCount'] )
+			? (int) $layout['columnCount']
+			: 0;
+
+		if ( $column_count < 1 ) {
+			return $block_content;
+		}
+
+		$column_class = 'columns-' . $column_count;
+		$processor    = new WP_HTML_Tag_Processor( $block_content );
+
+		while ( $processor->next_tag() ) {
+			if ( ! $processor->has_class( 'wp-block-term-template' ) ) {
+				continue;
+			}
+
+			if ( ! $processor->has_class( $column_class ) ) {
+				$processor->add_class( $column_class );
+			}
+
+			return $processor->get_updated_html();
+		}
+
+		return $block_content;
 	}
 
 	/**

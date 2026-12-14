@@ -698,6 +698,89 @@ class PluginTest extends UnitTestCase {
 	}
 
 	/**
+	 * Test that add_term_template_columns_class adds columns-N for grid layouts.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_adds_class_for_grid(): void {
+		$instance     = $this->getPluginInstance();
+		$content      = '<ul class="wp-block-term-template is-layout-grid wp-block-term-template-is-layout-grid"><li class="wp-block-term">A</li></ul>';
+		$parsed_block = [
+			'attrs' => [
+				'layout' => [
+					'type'        => 'grid',
+					'columnCount' => 3,
+				],
+			],
+		];
+
+		$result = $instance->add_term_template_columns_class( $content, $parsed_block );
+
+		$this->assertStringContainsString( 'class="wp-block-term-template is-layout-grid wp-block-term-template-is-layout-grid columns-3"', $result );
+	}
+
+	/**
+	 * Test that add_term_template_columns_class leaves non-grid or missing columnCount untouched.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_ignores_non_grid_or_missing_count(): void {
+		$instance = $this->getPluginInstance();
+		$content  = '<ul class="wp-block-term-template is-layout-flow"><li class="wp-block-term">A</li></ul>';
+
+		$this->assertSame( $content, $instance->add_term_template_columns_class( $content, [] ) );
+		$this->assertSame(
+			$content,
+			$instance->add_term_template_columns_class(
+				$content,
+				[
+					'attrs' => [
+						'layout' => [
+							'type'        => 'default',
+							'columnCount' => 2,
+						],
+					],
+				]
+			)
+		);
+		$this->assertSame(
+			$content,
+			$instance->add_term_template_columns_class(
+				$content,
+				[
+					'attrs' => [
+						'layout' => [
+							'type' => 'grid',
+						],
+					],
+				]
+			)
+		);
+	}
+
+	/**
+	 * Test that add_term_template_columns_class does not duplicate an existing columns-N class.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_does_not_duplicate_existing_class(): void {
+		$instance     = $this->getPluginInstance();
+		$content      = '<ul class="wp-block-term-template is-layout-grid columns-2"><li class="wp-block-term">A</li></ul>';
+		$parsed_block = [
+			'attrs' => [
+				'layout' => [
+					'type'        => 'grid',
+					'columnCount' => 2,
+				],
+			],
+		];
+
+		$result = $instance->add_term_template_columns_class( $content, $parsed_block );
+
+		$this->assertSame( 1, substr_count( $result, 'columns-2' ) );
+	}
+
+	/**
 	 * Test that allow_carousel_markup adds the carousel tags and attributes in the post context.
 	 *
 	 * @return void
