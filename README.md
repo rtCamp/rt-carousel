@@ -34,7 +34,7 @@ Easily create dynamic, accessible, and customizable carousels for any content ty
 
 | Requirement | Minimum      | Recommended |
 | ----------- | ------------ | ----------- |
-| WordPress   | 6.6+         | 7.0+        |
+| WordPress   | 6.6+         | 7.2+        |
 | PHP         | 8.2+         | 8.2+        |
 | Gutenberg   | Not required | —           |
 
@@ -62,6 +62,9 @@ The plugin provides a suite of blocks that work together:
 3.  **Carousel Slide**: A wrapper for individual slides.
 4.  **Carousel Controls**: Previous/Next buttons.
 5.  **Carousel Dots**: Pagination indicators.
+6.  **Carousel Progress**: Progress bar for the carousel.
+7.  **Carousel Counter**: Current slide counter for the carousel.
+8.  **Tab List**: Tab navigation for a carousel in tabs mode.
 
 ## FAQ
 

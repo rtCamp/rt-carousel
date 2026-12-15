@@ -29,7 +29,7 @@ The parent block acts as the controller and wrapper. It handles configuration, s
 
 ---
 
-### Child Block: `carousel-kit/carousel-slide`
+### Child Block: `rt-carousel/carousel-slide`
 The child block that serves as a container for individual slide content. Each slide can display custom blocks as defined by the parent's `allowedSlideBlocks` configuration.
 
 ---
