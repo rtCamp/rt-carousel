@@ -2,9 +2,9 @@
 Contributors: rtcamp, iamdanih17, immasud, gagan0123, up1512001, mi5t4n, aviral89, vishal4669, imrraaj, aishwarryapande
 Tags: carousel, slider, block, interactivity-api, embla
 Requires at least: 6.6
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.1.0
+Stable tag: 3.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,9 @@ A modular, high-performance carousel block for WordPress, powered by the Interac
 3. **Carousel Slide** – Container for individual slides
 4. **Carousel Controls** – Previous/Next navigation buttons
 5. **Carousel Dots** – Pagination indicators
+6. **Carousel Progress** – Progress bar for the carousel
+7. **Carousel Counter** – Current slide counter for the carousel
+8. **Tab List** – Tab navigation for a carousel in tabs mode
 
 = Use Cases =
 
@@ -84,6 +87,21 @@ rtCarousel is the successor to Carousel Kit. Simply install and activate rtCarou
 1. Carousel block in the editor with multiple slides
 
 == Changelog ==
+
+= 3.0.0 =
+* New: Add arrow position options (below, overlay, outside) to the Carousel Controls block.
+* New: Add Slides per View setting (1–6) to the Carousel block with gap-aware sizing.
+* New: Respect `prefers-reduced-motion` in carousel animations, indicators, Autoplay, and Auto Scroll.
+* Fix: Add term template columns class for grid layouts in Terms Query carousels.
+* Fix: Account for gap in column block style width calculations.
+* Fix: Fix carousel tab indexing and improve mobile responsiveness.
+* Fix: Allow carousel block markup through KSES for users without `unfiltered_html`.
+* Fix: Scroll editor carousel to the snap containing the selected slide.
+* Fix: Set `isPlaying` while Auto Scroll is running.
+* Security: Update Composer and npm dependencies for security fixes.
+* Tweak: Update "Tested up to" WordPress version to 7.2.
+* Tweak: Upgrade `@wordpress/scripts` to v37, Node.js to 24, and migrate Jest and ESLint configurations.
+* Tweak: Update PHPUnit `PluginTest` block count and add CI workflow for PHPUnit tests.
 
 = 2.1.0 =
 * New: add fade transition option.

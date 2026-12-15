@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.0.0](https://github.com/rtCamp/rt-carousel/compare/2.1.0...3.0.0) - 2026-12-15
+
+### Features
+* Add arrow position options (`below`, `overlay`, `outside`) to the Carousel Controls block. [#187](https://github.com/rtCamp/rt-carousel/pull/187)
+* Add Slides per View setting (1–6) to the Carousel block with gap-aware sizing. [#213](https://github.com/rtCamp/rt-carousel/pull/213)
+* Respect `prefers-reduced-motion` in carousel animations, indicators, Autoplay, and Auto Scroll. [#211](https://github.com/rtCamp/rt-carousel/pull/211)
+
+### Bug Fixes
+* Add term template columns class for grid layouts in Terms Query carousels. [#230](https://github.com/rtCamp/rt-carousel/pull/230)
+* Account for gap in column block style width calculations. [#150](https://github.com/rtCamp/rt-carousel/pull/150)
+* Fix carousel tab indexing and improve mobile responsiveness. [#178](https://github.com/rtCamp/rt-carousel/pull/178)
+* Allow carousel block markup through KSES for users without `unfiltered_html`. [#219](https://github.com/rtCamp/rt-carousel/pull/219)
+* Scroll editor carousel to the snap containing the selected slide. [#208](https://github.com/rtCamp/rt-carousel/pull/208)
+* Set `isPlaying` while Auto Scroll is running. [#206](https://github.com/rtCamp/rt-carousel/pull/206)
+
+### Security
+* Update Composer and npm dependencies for security fixes. [#221](https://github.com/rtCamp/rt-carousel/pull/221)
+
+### Maintenance
+* Update "Tested up to" WordPress version to 7.2.
+* Upgrade `@wordpress/scripts` to v37, Node.js to 24, and migrate Jest and ESLint configurations. [#216](https://github.com/rtCamp/rt-carousel/pull/216)
+* Update `PluginTest` block count to include Tab List and add CI workflow for PHPUnit tests. [#222](https://github.com/rtCamp/rt-carousel/pull/222)
+* Update `package-lock.json`. [#228](https://github.com/rtCamp/rt-carousel/pull/228)
+* Run Copilot code review on GitHub-hosted runners. [#191](https://github.com/rtCamp/rt-carousel/pull/191)
+
 ## [2.1.0](https://github.com/rtCamp/rt-carousel/compare/2.0.3...2.1.0) - 2026-08-03
 
 ### Features

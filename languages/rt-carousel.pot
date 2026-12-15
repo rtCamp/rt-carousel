@@ -2,22 +2,22 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: rtCarousel 2.1.0\n"
+"Project-Id-Version: rtCarousel 3.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rtCamp/rt-carousel/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-03T09:40:59+00:00\n"
+"POT-Creation-Date: 2026-12-15T06:56:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rt-carousel\n"
 
 #. Plugin Name of the plugin
 #: rt-carousel.php
-#: inc/Plugin.php:122
 #: inc/Plugin.php:164
+#: inc/Plugin.php:206
 msgid "rtCarousel"
 msgstr ""
 
@@ -45,15 +45,15 @@ msgstr ""
 msgid "rtCarousel: The Composer autoloader was not found. If you installed the plugin from the GitHub source code, make sure to run `composer install`."
 msgstr ""
 
-#: inc/Plugin.php:103
+#: inc/Plugin.php:145
 msgid "The \"Carousel Kit\" plugin is still active. rtCarousel is its replacement — please deactivate Carousel Kit."
 msgstr ""
 
-#: inc/Plugin.php:105
+#: inc/Plugin.php:147
 msgid "Deactivate Carousel Kit"
 msgstr ""
 
-#: inc/Plugin.php:165
+#: inc/Plugin.php:207
 msgid "Pre-configured carousel patterns for various use cases."
 msgstr ""
 
@@ -79,6 +79,7 @@ msgid "Carousel tabs"
 msgstr ""
 
 #: build/blocks/carousel/carousel-tab-list/index.js:2
+#, js-format
 msgid "Tab %d"
 msgstr ""
 
@@ -90,8 +91,21 @@ msgstr ""
 msgid "Next Slide"
 msgstr ""
 
+#: build/blocks/carousel/controls/index.js:1
+msgid "Below"
+msgstr ""
+
+#: build/blocks/carousel/controls/index.js:1
+msgid "Overlay"
+msgstr ""
+
+#: build/blocks/carousel/controls/index.js:1
+msgid "Outside"
+msgstr ""
+
 #. translators: 1: current slide number, 2: total slide count.
 #: build/blocks/carousel/counter/index.js:2
+#, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
 
@@ -104,6 +118,7 @@ msgstr ""
 #: build/blocks/carousel/index.js:3
 #: build/blocks/carousel/index.js:9
 #: build/blocks/carousel/index.js:11
+#, js-format
 msgid "Go to slide %d"
 msgstr ""
 
@@ -220,19 +235,19 @@ msgid "Enables infinite scrolling of slides."
 msgstr ""
 
 #: build/blocks/carousel/index.js:9
-msgid "Free Drag"
-msgstr ""
-
-#: build/blocks/carousel/index.js:9
-msgid "Enables momentum scrolling."
-msgstr ""
-
-#: build/blocks/carousel/index.js:9
 msgid "Lazy Load Images"
 msgstr ""
 
 #: build/blocks/carousel/index.js:9
 msgid "Load images only when they enter the viewport."
+msgstr ""
+
+#: build/blocks/carousel/index.js:9
+msgid "Free Drag"
+msgstr ""
+
+#: build/blocks/carousel/index.js:9
+msgid "Enables momentum scrolling."
 msgstr ""
 
 #: build/blocks/carousel/index.js:9
@@ -269,6 +284,14 @@ msgstr ""
 
 #: build/blocks/carousel/index.js:9
 msgid "Prevents excess scrolling at the beginning or end."
+msgstr ""
+
+#: build/blocks/carousel/index.js:9
+msgid "Slides per View"
+msgstr ""
+
+#: build/blocks/carousel/index.js:9
+msgid "Number of slides visible at once. Overrides the column block styles and Post/Terms Template grid columns. Reset to use them instead."
 msgstr ""
 
 #: build/blocks/carousel/index.js:9
