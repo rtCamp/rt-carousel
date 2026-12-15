@@ -44,7 +44,7 @@ export function useCarouselObservers(
 		// that fire due to DOM churn during the init itself.
 		let fullInitPending = false;
 
-		const lastWidths = new WeakMap<Element, number>();
+		const lastSizes = new WeakMap<Element, { width: number; height: number }>();
 		let lastSlideCount = 0;
 		let observedSlide: Element | null = null;
 
@@ -57,17 +57,20 @@ export function useCarouselObservers(
 
 			for ( const entry of entries ) {
 				const el = entry.target;
-				const newWidth = entry.contentRect.width;
-				const previousWidth = lastWidths.get( el );
+				const { width, height } = entry.contentRect;
+				const previousSize = lastSizes.get( el );
 
-				lastWidths.set( el, newWidth );
+				lastSizes.set( el, { width, height } );
 
-				// Skip first observation — establish baseline width.
-				if ( previousWidth === undefined ) {
+				// Skip first observation — establish baseline size.
+				if ( previousSize === undefined ) {
 					continue;
 				}
 
-				if ( Math.abs( newWidth - previousWidth ) > 1 ) {
+				if (
+					Math.abs( width - previousSize.width ) > 1 ||
+					Math.abs( height - previousSize.height ) > 1
+				) {
 					shouldReInit = true;
 				}
 			}

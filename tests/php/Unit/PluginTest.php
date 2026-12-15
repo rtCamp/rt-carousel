@@ -33,6 +33,7 @@ class PluginTest extends UnitTestCase {
 	 */
 	private const EXPECTED_BLOCKS = [
 		'carousel',
+		'carousel/carousel-tab-list',
 		'carousel/controls',
 		'carousel/counter',
 		'carousel/dots',
@@ -151,7 +152,7 @@ class PluginTest extends UnitTestCase {
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
 
-		$this->assertCount( 7, $registered_blocks );
+		$this->assertCount( count( self::EXPECTED_BLOCKS ), $registered_blocks );
 
 		// Verify each expected block is registered
 		foreach ( self::EXPECTED_BLOCKS as $block ) {
@@ -174,7 +175,7 @@ class PluginTest extends UnitTestCase {
 	public function test_register_blocks_handles_missing_build_path(): void {
 		// The actual behavior check: register_block_type should be called
 		// for each block when the constant is defined (as it is in our tests).
-		Functions\expect( 'register_block_type' )->times( 7 );
+		Functions\expect( 'register_block_type' )->times( count( self::EXPECTED_BLOCKS ) );
 
 		$instance = $this->getPluginInstance();
 		$this->invokeMethod( $instance, 'register_blocks' );
@@ -694,5 +695,167 @@ class PluginTest extends UnitTestCase {
 		$this->assertStringContainsString( 'data-wp-class--is-active="callbacks.myOwn"', $result );
 		$this->assertSame( 1, substr_count( $result, 'data-wp-interactive="rt-carousel/carousel"' ) );
 		$this->assertSame( 1, substr_count( $result, 'data-wp-bind--aria-current="callbacks.isSlideActive"' ) );
+	}
+
+	/**
+	 * Test that add_term_template_columns_class adds columns-N for grid layouts.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_adds_class_for_grid(): void {
+		$instance     = $this->getPluginInstance();
+		$content      = '<ul class="wp-block-term-template is-layout-grid wp-block-term-template-is-layout-grid"><li class="wp-block-term">A</li></ul>';
+		$parsed_block = [
+			'attrs' => [
+				'layout' => [
+					'type'        => 'grid',
+					'columnCount' => 3,
+				],
+			],
+		];
+
+		$result = $instance->add_term_template_columns_class( $content, $parsed_block );
+
+		$this->assertStringContainsString( 'class="wp-block-term-template is-layout-grid wp-block-term-template-is-layout-grid columns-3"', $result );
+	}
+
+	/**
+	 * Test that add_term_template_columns_class leaves non-grid or missing columnCount untouched.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_ignores_non_grid_or_missing_count(): void {
+		$instance = $this->getPluginInstance();
+		$content  = '<ul class="wp-block-term-template is-layout-flow"><li class="wp-block-term">A</li></ul>';
+
+		$this->assertSame( $content, $instance->add_term_template_columns_class( $content, [] ) );
+		$this->assertSame(
+			$content,
+			$instance->add_term_template_columns_class(
+				$content,
+				[
+					'attrs' => [
+						'layout' => [
+							'type'        => 'default',
+							'columnCount' => 2,
+						],
+					],
+				]
+			)
+		);
+		$this->assertSame(
+			$content,
+			$instance->add_term_template_columns_class(
+				$content,
+				[
+					'attrs' => [
+						'layout' => [
+							'type' => 'grid',
+						],
+					],
+				]
+			)
+		);
+	}
+
+	/**
+	 * Test that add_term_template_columns_class does not duplicate an existing columns-N class.
+	 *
+	 * @return void
+	 */
+	public function test_add_term_template_columns_class_does_not_duplicate_existing_class(): void {
+		$instance     = $this->getPluginInstance();
+		$content      = '<ul class="wp-block-term-template is-layout-grid columns-2"><li class="wp-block-term">A</li></ul>';
+		$parsed_block = [
+			'attrs' => [
+				'layout' => [
+					'type'        => 'grid',
+					'columnCount' => 2,
+				],
+			],
+		];
+
+		$result = $instance->add_term_template_columns_class( $content, $parsed_block );
+
+		$this->assertSame( 1, substr_count( $result, 'columns-2' ) );
+	}
+
+	/**
+	 * Test that allow_carousel_markup adds the carousel tags and attributes in the post context.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_adds_carousel_markup_for_post_context(): void {
+		$instance = $this->getPluginInstance();
+
+		$result = $instance->allow_carousel_markup( [], 'post' );
+
+		$this->assertTrue( $result['svg']['viewbox'] );
+		$this->assertTrue( $result['svg']['class'] );
+		$this->assertTrue( $result['path']['d'] );
+		$this->assertTrue( $result['template']['data-*'] );
+		$this->assertTrue( $result['div']['aria-roledescription'] );
+		$this->assertTrue( $result['div']['aria-valuemin'] );
+		$this->assertTrue( $result['div']['aria-valuemax'] );
+		$this->assertTrue( $result['span']['aria-atomic'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup keeps the attributes already allowed on a tag.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_preserves_existing_attributes(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [
+			'div' => [
+				'class' => true,
+				'role'  => true,
+			],
+			'svg' => [ 'stroke' => true ],
+			'p'   => [ 'align' => true ],
+		];
+
+		$result = $instance->allow_carousel_markup( $tags, 'post' );
+
+		$this->assertTrue( $result['div']['class'] );
+		$this->assertTrue( $result['div']['role'] );
+		$this->assertTrue( $result['div']['aria-roledescription'] );
+		$this->assertTrue( $result['svg']['stroke'] );
+		$this->assertTrue( $result['svg']['viewbox'] );
+		$this->assertSame( [ 'align' => true ], $result['p'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup keeps existing validation rules on overlapping attributes.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_preserves_existing_validation_rules(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [
+			'svg'  => [ 'width' => [ 'maxval' => 100 ] ],
+			'span' => [ 'aria-atomic' => [ 'valueless' => 'n' ] ],
+		];
+
+		$result = $instance->allow_carousel_markup( $tags, 'post' );
+
+		$this->assertSame( [ 'maxval' => 100 ], $result['svg']['width'] );
+		$this->assertSame( [ 'valueless' => 'n' ], $result['span']['aria-atomic'] );
+		$this->assertTrue( $result['svg']['viewbox'] );
+	}
+
+	/**
+	 * Test that allow_carousel_markup leaves other KSES contexts untouched.
+	 *
+	 * @return void
+	 */
+	public function test_allow_carousel_markup_ignores_other_contexts(): void {
+		$instance = $this->getPluginInstance();
+		$tags     = [ 'a' => [ 'href' => true ] ];
+
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, 'pre_comment_content' ) );
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, 'strip' ) );
+		$this->assertSame( $tags, $instance->allow_carousel_markup( $tags, [ 'a' => [] ] ) );
 	}
 }
