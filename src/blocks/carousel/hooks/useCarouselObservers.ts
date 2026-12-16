@@ -46,7 +46,7 @@ export function useCarouselObservers(
 
 		const lastSizes = new WeakMap<Element, { width: number; height: number }>();
 		let lastSlideCount = 0;
-		let observedSlide: Element | null = null;
+		const observedSlides = new Set<Element>();
 
 		const resizeObserver = new ResizeObserver( ( entries ) => {
 			if ( fullInitPending ) {
@@ -87,22 +87,22 @@ export function useCarouselObservers(
 
 		const updateSlideObservation = () => {
 			const container = viewportEl.querySelector( CAROUSEL_CONTAINER_SELECTOR );
-			const firstSlide =
-				container?.querySelector( CAROUSEL_SLIDE_SELECTOR ) ?? null;
+			const currentSlides = new Set(
+				container ? Array.from( container.querySelectorAll( CAROUSEL_SLIDE_SELECTOR ) ) : [],
+			);
 
-			if ( firstSlide === observedSlide ) {
-				return;
+			for ( const slide of observedSlides ) {
+				if ( ! currentSlides.has( slide ) ) {
+					resizeObserver.unobserve( slide );
+					observedSlides.delete( slide );
+				}
 			}
 
-			if ( observedSlide ) {
-				resizeObserver.unobserve( observedSlide );
-			}
-
-			if ( firstSlide ) {
-				observedSlide = firstSlide;
-				resizeObserver.observe( firstSlide );
-			} else {
-				observedSlide = null;
+			for ( const slide of currentSlides ) {
+				if ( ! observedSlides.has( slide ) ) {
+					observedSlides.add( slide );
+					resizeObserver.observe( slide );
+				}
 			}
 		};
 

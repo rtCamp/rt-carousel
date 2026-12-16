@@ -118,13 +118,51 @@
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-term-template li {
 	margin-inline-end: 0;
 	max-width: 100%;
+	height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
+	max-height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
+	overflow: hidden;
+}
+
+/* Constrain media inside vertical slides so tall images don't overflow */
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image,
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-post-featured-image,
+:where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li .wp-block-post-featured-image {
+	min-height: 0;
+	max-height: 100%;
+	display: flex;
+	flex-direction: column;
+	flex: 0 1 auto;
+}
+
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image .components-resizable-box__container {
+	min-height: 0;
+	max-height: 100%;
+	max-width: 100%;
+	flex: 1 1 auto;
+	display: flex;
+	justify-content: center;
+}
+
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image img,
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-post-featured-image img,
+:where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li .wp-block-post-featured-image img {
+	min-height: 0;
+	max-height: 100%;
+	max-width: 100%;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	align-self: center;
+}
+
+:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image figcaption {
+	flex: 0 0 auto;
 }
 
 /* Vertical + Loop specific */
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla__slide,
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla .wp-block-post-template li,
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla .wp-block-term-template li {
-	max-height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
 	margin-block-end: var(--rt-carousel-gap, 0);
 }
 
