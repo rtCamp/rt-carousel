@@ -123,24 +123,27 @@
 	overflow: hidden;
 }
 
-/* Constrain media inside vertical slides so tall images don't overflow */
+/* Fill vertical slide media cleanly without blank gaps or overflow */
 :where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image,
 :where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-post-featured-image,
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li .wp-block-post-featured-image {
+	width: 100%;
+	margin: 0;
 	min-height: 0;
 	max-height: 100%;
 	display: flex;
 	flex-direction: column;
-	flex: 0 1 auto;
+	flex: 1 1 auto;
 }
 
 :where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image .components-resizable-box__container {
 	min-height: 0;
 	max-height: 100%;
 	max-width: 100%;
+	width: 100%;
+	height: 100%;
 	flex: 1 1 auto;
 	display: flex;
-	justify-content: center;
 }
 
 :where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image img,
@@ -149,10 +152,10 @@
 	min-height: 0;
 	max-height: 100%;
 	max-width: 100%;
-	width: auto;
-	height: auto;
-	object-fit: contain;
-	align-self: center;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	flex: 1 1 auto;
 }
 
 :where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image figcaption {
