@@ -88,7 +88,11 @@ export function useCarouselObservers(
 		const updateSlideObservation = () => {
 			const container = viewportEl.querySelector( CAROUSEL_CONTAINER_SELECTOR );
 			const currentSlides = new Set(
-				container ? Array.from( container.querySelectorAll( CAROUSEL_SLIDE_SELECTOR ) ) : [],
+				container
+					? Array.from( container.querySelectorAll( CAROUSEL_SLIDE_SELECTOR ) ).filter(
+						( slide ) => slide.closest( '.embla' ) === viewportEl,
+					)
+					: [],
 			);
 
 			for ( const slide of observedSlides ) {

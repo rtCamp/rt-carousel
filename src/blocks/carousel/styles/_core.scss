@@ -121,45 +121,43 @@
 	height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
 	max-height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
 	overflow: hidden;
-}
 
-/* Fill vertical slide media cleanly without blank gaps or overflow */
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image,
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-post-featured-image,
-:where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li .wp-block-post-featured-image {
-	width: 100%;
-	margin: 0;
-	min-height: 0;
-	max-height: 100%;
-	display: flex;
-	flex-direction: column;
-	flex: 1 1 auto;
-}
+	/* Fill vertical slide media cleanly without blank gaps or overflow */
+	.wp-block-image,
+	.wp-block-post-featured-image {
+		width: 100%;
+		margin: 0;
+		min-height: 0;
+		max-height: 100%;
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
 
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image .components-resizable-box__container {
-	min-height: 0;
-	max-height: 100%;
-	max-width: 100%;
-	width: 100%;
-	height: 100%;
-	flex: 1 1 auto;
-	display: flex;
-}
+		> a,
+		.components-resizable-box__container {
+			min-height: 0;
+			max-height: 100%;
+			max-width: 100%;
+			width: 100%;
+			height: 100%;
+			flex: 1 1 auto;
+			display: flex;
+		}
 
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image img,
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-post-featured-image img,
-:where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li .wp-block-post-featured-image img {
-	min-height: 0;
-	max-height: 100%;
-	max-width: 100%;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	flex: 1 1 auto;
-}
+		img {
+			min-height: 0;
+			max-height: 100%;
+			max-width: 100%;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			flex: 1 1 auto;
+		}
 
-:where(.rt-carousel[data-axis="y"]) .embla__slide .wp-block-image figcaption {
-	flex: 0 0 auto;
+		figcaption {
+			flex: 0 0 auto;
+		}
+	}
 }
 
 /* Vertical + Loop specific */
