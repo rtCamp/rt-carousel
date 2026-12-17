@@ -72,6 +72,21 @@
 	padding-inline: var(--rt-carousel-control-inset, 0.5rem);
 }
 
+// Keep slide text clear of overlay arrows while preserving full-bleed media
+// and avoiding nested carousels, query wrappers, and featured images.
+:where(.rt-carousel:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-overlay, > :not(.rt-carousel) > .rt-carousel-controls.is-style-overlay)) > .embla > .embla__container {
+
+	> .embla__slide > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image, .wp-block-query, .wp-block-terms-query),
+	> .embla__slide > .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
+	> .embla__slide > .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text),
+	> .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
+	> .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text) {
+		box-sizing: border-box;
+		/* stylelint-disable-next-line declaration-no-important */
+		padding-inline: var(--rt-carousel-overlay-safe-padding, calc(var(--rt-carousel-control-inset, 0.5rem) + var(--rt-carousel-control-size, 2.5rem) + 0.5rem)) !important;
+	}
+}
+
 // Match direct Controls or Controls in an immediate wrapper (e.g. nav Group)
 // on first paint without matching a nested carousel; JS sets
 // data-outside-controls as a fallback for deeper custom wrappers.

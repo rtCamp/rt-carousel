@@ -22,3 +22,32 @@
 :where(.rt-carousel) .embla .wp-block-term-template.columns-4 {
 	--rt-carousel-slide-width: calc((100% - (var(--rt-carousel-gap, 0px) * 3)) / 4);
 }
+
+/* Tablet: step 3/4 columns down to 2 columns */
+@media (max-width: 781px) {
+
+	:where(.rt-carousel).is-style-columns-3,
+	:where(.rt-carousel) .embla .wp-block-post-template.columns-3,
+	:where(.rt-carousel) .embla .wp-block-term-template.columns-3,
+	:where(.rt-carousel).is-style-columns-4,
+	:where(.rt-carousel) .embla .wp-block-post-template.columns-4,
+	:where(.rt-carousel) .embla .wp-block-term-template.columns-4 {
+		--rt-carousel-slide-width: calc((100% - var(--rt-carousel-gap, 0px)) / 2);
+	}
+}
+
+/* Mobile: collapse multi-column presets and query grids to 1 column */
+@media (max-width: 599px) {
+
+	:where(.rt-carousel).is-style-columns-2,
+	:where(.rt-carousel) .embla .wp-block-post-template.columns-2,
+	:where(.rt-carousel) .embla .wp-block-term-template.columns-2,
+	:where(.rt-carousel).is-style-columns-3,
+	:where(.rt-carousel) .embla .wp-block-post-template.columns-3,
+	:where(.rt-carousel) .embla .wp-block-term-template.columns-3,
+	:where(.rt-carousel).is-style-columns-4,
+	:where(.rt-carousel) .embla .wp-block-post-template.columns-4,
+	:where(.rt-carousel) .embla .wp-block-term-template.columns-4 {
+		--rt-carousel-slide-width: 100%;
+	}
+}

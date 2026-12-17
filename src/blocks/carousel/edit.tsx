@@ -241,6 +241,14 @@ export default function Edit( {
 	// Subscribe to Embla events to update scrollProgress, selectedIndex, and slideCount
 	useEffect( () => {
 		if ( ! emblaApi ) {
+			setScrollSnaps( [] );
+			setSlideCount( 0 );
+			setScrollProgress( 0 );
+			setCanScrollPrev( false );
+			setCanScrollNext( false );
+			if ( ! useTabsRef.current ) {
+				setSelectedIndex( 0 );
+			}
 			return;
 		}
 
@@ -301,6 +309,19 @@ export default function Edit( {
 		setSetupStep( 'template' );
 	};
 
+	const buildInitialBlocks = (
+		viewportChildren: ReturnType<typeof createBlock>[] = [],
+	) => {
+		const viewport = createBlock(
+			'rt-carousel/carousel-viewport',
+			{},
+			viewportChildren,
+		);
+		return useTabs
+			? [ createBlock( 'rt-carousel/carousel-tab-list', {} ), viewport ]
+			: [ viewport, createNavGroup() ];
+	};
+
 	/**
 	 * Handle the selection of a slide template during setup.
 	 *
@@ -314,12 +335,10 @@ export default function Edit( {
 				createBlock( 'rt-carousel/carousel-slide', {}, template.innerBlocks() ),
 			);
 
+		setSelectedIndex( 0 );
 		replaceInnerBlocks(
 			clientId,
-			[
-				createBlock( 'rt-carousel/carousel-viewport', {}, viewportChildren ),
-				createNavGroup(),
-			],
+			buildInitialBlocks( viewportChildren ),
 			false,
 		);
 	};
@@ -329,9 +348,10 @@ export default function Edit( {
 	 */
 	const handleSkip = () => {
 		shouldFocusEmptyViewport.current = true;
+		setSelectedIndex( 0 );
 		replaceInnerBlocks(
 			clientId,
-			[ createBlock( 'rt-carousel/carousel-viewport', {} ), createNavGroup() ],
+			buildInitialBlocks(),
 			false,
 		);
 	};
