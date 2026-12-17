@@ -16,6 +16,7 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 
 import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
 import Fade from 'embla-carousel-fade';
+import Autoplay from 'embla-carousel-autoplay';
 import AutoScroll from 'embla-carousel-auto-scroll';
 
 // Symbol key used by the view.ts for Embla instances
@@ -27,6 +28,7 @@ type EmblaViewportElement = HTMLElement & {
 };
 
 import type { CarouselContext } from '../types';
+import { REDUCED_MOTION_QUERY } from '../embla-options';
 
 // Import view to trigger store registration
 import '../view';
@@ -1226,6 +1228,51 @@ describe( 'Carousel View Module', () => {
 				}
 			} );
 
+			it( 'keeps one snap per panel in tabs mode so resize does not collapse the tab list', () => {
+				const mockContext = createMockContext( {
+					useTabs: true,
+					options: { containScroll: 'trimSnaps', slidesToScroll: 'auto', dragFree: true },
+				} );
+				const { wrapper, viewport } = createMockCarouselDOM();
+				const originalIntersectionObserver = window.IntersectionObserver;
+
+				viewport.getBoundingClientRect = jest.fn( () => ( {
+					width: 100,
+					height: 0,
+					top: 0,
+					right: 0,
+					bottom: 0,
+					left: 0,
+					x: 0,
+					y: 0,
+					toJSON: () => ( {} ),
+				} ) );
+
+				( getContext as jest.Mock ).mockReturnValue( mockContext );
+				( getElement as jest.Mock ).mockReturnValue( { ref: wrapper } );
+				( EmblaCarousel as unknown as jest.Mock ).mockReturnValue(
+					createMockEmblaInstance( {
+						scrollProgress: jest.fn( () => 0 ),
+						slideNodes: jest.fn( () => [] ),
+					} ),
+				);
+				delete ( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver;
+
+				try {
+					storeConfig.callbacks.initCarousel();
+
+					const lastCall = ( EmblaCarousel as unknown as jest.Mock ).mock.calls.at( -1 );
+					expect( lastCall?.[ 1 ] ).toMatchObject( {
+						containScroll: false,
+						dragFree: false,
+						slidesToScroll: 1,
+					} );
+				} finally {
+					( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver =
+						originalIntersectionObserver;
+				}
+			} );
+
 			it( 'does not include the Fade plugin when transition is slide', () => {
 				const mockContext = createMockContext( { transition: 'slide' } );
 				const { wrapper, viewport } = createMockCarouselDOM();
@@ -1312,6 +1359,208 @@ describe( 'Carousel View Module', () => {
 					( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver =
 						originalIntersectionObserver;
 				}
+			} );
+
+			it( 'sets isPlaying when auto scroll plays and stops', () => {
+				const mockContext = createMockContext( {
+					autoScroll: {
+						speed: 2,
+						direction: 'forward',
+						startDelay: 1000,
+						stopOnInteraction: true,
+						stopOnMouseEnter: false,
+						stopOnFocusIn: true,
+					},
+				} );
+				const { wrapper, viewport } = createMockCarouselDOM();
+				const originalIntersectionObserver = window.IntersectionObserver;
+				const mockEmbla = createMockEmblaInstance( {
+					scrollProgress: jest.fn( () => 0 ),
+					slideNodes: jest.fn( () => [] ),
+				} );
+
+				viewport.getBoundingClientRect = jest.fn( () => ( {
+					width: 100,
+					height: 0,
+					top: 0,
+					right: 0,
+					bottom: 0,
+					left: 0,
+					x: 0,
+					y: 0,
+					toJSON: () => ( {} ),
+				} ) );
+
+				( getContext as jest.Mock ).mockReturnValue( mockContext );
+				( getElement as jest.Mock ).mockReturnValue( { ref: wrapper } );
+				( EmblaCarousel as unknown as jest.Mock ).mockReturnValue( mockEmbla );
+				delete ( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver;
+
+				try {
+					storeConfig.callbacks.initCarousel();
+
+					const getHandler = ( eventName: string ) =>
+						mockEmbla.on.mock.calls.find(
+							( [ name ] ) => name === eventName,
+						)?.[ 1 ];
+
+					expect( mockContext.isPlaying ).toBe( false );
+
+					getHandler( 'autoScroll:play' )?.();
+					expect( mockContext.isPlaying ).toBe( true );
+
+					getHandler( 'autoScroll:stop' )?.();
+					expect( mockContext.isPlaying ).toBe( false );
+				} finally {
+					( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver =
+						originalIntersectionObserver;
+				}
+			} );
+
+			it( 'sets isPlaying when auto scroll started before the listeners were attached', () => {
+				const mockContext = createMockContext( {
+					autoScroll: {
+						speed: 2,
+						direction: 'forward',
+						startDelay: 1000,
+						stopOnInteraction: true,
+						stopOnMouseEnter: false,
+						stopOnFocusIn: true,
+					},
+				} );
+				const { wrapper, viewport } = createMockCarouselDOM();
+				const originalIntersectionObserver = window.IntersectionObserver;
+				const mockEmbla = createMockEmblaInstance( {
+					scrollProgress: jest.fn( () => 0 ),
+					slideNodes: jest.fn( () => [] ),
+					plugins: jest.fn( () => ( {
+						autoScroll: { isPlaying: jest.fn( () => true ) },
+					} ) ),
+				} );
+
+				viewport.getBoundingClientRect = jest.fn( () => ( {
+					width: 100,
+					height: 0,
+					top: 0,
+					right: 0,
+					bottom: 0,
+					left: 0,
+					x: 0,
+					y: 0,
+					toJSON: () => ( {} ),
+				} ) );
+
+				( getContext as jest.Mock ).mockReturnValue( mockContext );
+				( getElement as jest.Mock ).mockReturnValue( { ref: wrapper } );
+				( EmblaCarousel as unknown as jest.Mock ).mockReturnValue( mockEmbla );
+				delete ( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver;
+
+				try {
+					storeConfig.callbacks.initCarousel();
+
+					expect( mockContext.isPlaying ).toBe( true );
+				} finally {
+					( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver =
+						originalIntersectionObserver;
+				}
+			} );
+
+			describe( 'reduced motion', () => {
+				const runInit = (
+					contextOverrides: Partial<CarouselContext>,
+					emblaOverrides = {},
+				) => {
+					const mockContext = createMockContext( contextOverrides );
+					const { wrapper, viewport } = createMockCarouselDOM();
+					const originalIntersectionObserver = window.IntersectionObserver;
+
+					viewport.getBoundingClientRect = jest.fn( () => ( {
+						width: 100,
+						height: 0,
+						top: 0,
+						right: 0,
+						bottom: 0,
+						left: 0,
+						x: 0,
+						y: 0,
+						toJSON: () => ( {} ),
+					} ) );
+
+					( getContext as jest.Mock ).mockReturnValue( mockContext );
+					( getElement as jest.Mock ).mockReturnValue( { ref: wrapper } );
+					( EmblaCarousel as unknown as jest.Mock ).mockReturnValue(
+						createMockEmblaInstance( {
+							scrollProgress: jest.fn( () => 0 ),
+							slideNodes: jest.fn( () => [] ),
+							...emblaOverrides,
+						} ),
+					);
+					delete ( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver;
+
+					try {
+						storeConfig.callbacks.initCarousel();
+					} finally {
+						( window as Window & { IntersectionObserver?: typeof IntersectionObserver } ).IntersectionObserver =
+							originalIntersectionObserver;
+					}
+
+					return mockContext;
+				};
+
+				const autoplay = { delay: 3000, stopOnInteraction: true, stopOnMouseEnter: false };
+
+				it( 'makes slide changes instant', () => {
+					runInit( {} );
+
+					const lastCall = ( EmblaCarousel as unknown as jest.Mock ).mock.calls.at( -1 );
+					expect( lastCall?.[ 1 ].breakpoints[ REDUCED_MOTION_QUERY ] ).toEqual( {
+						duration: 0,
+					} );
+				} );
+
+				it( 'does not start Autoplay on init or after interaction', () => {
+					runInit( { autoplay } );
+
+					expect( ( Autoplay as unknown as jest.Mock ).mock.calls.at( -1 )?.[ 0 ] ).toEqual( {
+						...autoplay,
+						breakpoints: { [ REDUCED_MOTION_QUERY ]: { playOnInit: false, stopOnInteraction: true } },
+					} );
+				} );
+
+				it( 'does not start Auto Scroll on init or after interaction', () => {
+					runInit( {
+						autoScroll: {
+							speed: 2,
+							direction: 'forward',
+							startDelay: 1000,
+							stopOnInteraction: true,
+							stopOnMouseEnter: false,
+							stopOnFocusIn: true,
+						},
+					} );
+
+					expect(
+						( AutoScroll as unknown as jest.Mock ).mock.calls.at( -1 )?.[ 0 ].breakpoints,
+					).toEqual( { [ REDUCED_MOTION_QUERY ]: { playOnInit: false, stopOnInteraction: true } } );
+				} );
+
+				it( 'sets isPlaying to false when Autoplay did not start', () => {
+					const context = runInit(
+						{ autoplay, isPlaying: true },
+						{ plugins: jest.fn( () => ( { autoplay: { isPlaying: () => false } } ) ) },
+					);
+
+					expect( context.isPlaying ).toBe( false );
+				} );
+
+				it( 'keeps isPlaying true when Autoplay started', () => {
+					const context = runInit(
+						{ autoplay, isPlaying: true },
+						{ plugins: jest.fn( () => ( { autoplay: { isPlaying: () => true } } ) ) },
+					);
+
+					expect( context.isPlaying ).toBe( true );
+				} );
 			} );
 		} );
 	} );

@@ -47,3 +47,59 @@
 .rt-carousel[data-axis="y"][dir="rtl"] .rt-carousel-controls__btn svg {
 	transform: rotate(-90deg); // or 270deg
 }
+
+// Overlay / Outside styles (#143): sized from the slides by
+// observeViewportBox(), so a nav row below does not shift them.
+:where(.rt-carousel:not([data-axis="y"])) .rt-carousel-controls.is-style-overlay,
+:where(.rt-carousel:not([data-axis="y"])) .rt-carousel-controls.is-style-outside {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-start: var(--rt-carousel-viewport-offset, 0);
+	block-size: var(--rt-carousel-viewport-block-size, 100%);
+	z-index: var(--rt-carousel-control-z, 1);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	pointer-events: none;
+}
+
+.rt-carousel-controls.is-style-overlay .rt-carousel-controls__btn,
+.rt-carousel-controls.is-style-outside .rt-carousel-controls__btn {
+	pointer-events: auto;
+}
+
+:where(.rt-carousel:not([data-axis="y"])) .rt-carousel-controls.is-style-overlay {
+	padding-inline: var(--rt-carousel-control-inset, 0.5rem);
+}
+
+// Keep slide text clear of overlay arrows while preserving full-bleed media
+// and avoiding nested carousels, query wrappers, and featured images.
+:where(.rt-carousel:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-overlay, > :not(.rt-carousel) > .rt-carousel-controls.is-style-overlay)) > .embla > .embla__container {
+
+	> .embla__slide > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image, .wp-block-query, .wp-block-terms-query),
+	> .embla__slide > .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
+	> .embla__slide > .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text),
+	> .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
+	> .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text) {
+		box-sizing: border-box;
+		/* stylelint-disable-next-line declaration-no-important */
+		padding-inline: var(--rt-carousel-overlay-safe-padding, calc(var(--rt-carousel-control-inset, 0.5rem) + var(--rt-carousel-control-size, 2.5rem) + 0.5rem)) !important;
+	}
+}
+
+// Match direct Controls or Controls in an immediate wrapper (e.g. nav Group)
+// on first paint without matching a nested carousel; JS sets
+// data-outside-controls as a fallback for deeper custom wrappers.
+.rt-carousel:where(:not([data-axis="y"])[data-outside-controls="true"]),
+.rt-carousel:where(:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-outside, > :not(.rt-carousel) > .rt-carousel-controls.is-style-outside)) {
+	box-sizing: border-box;
+	padding-inline: var(--rt-carousel-control-gutter, 3rem);
+}
+
+@media (max-width: 600px) {
+
+	.rt-carousel:where(:not([data-axis="y"])[data-outside-controls="true"]),
+	.rt-carousel:where(:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-outside, > :not(.rt-carousel) > .rt-carousel-controls.is-style-outside)) {
+		padding-inline: var(--rt-carousel-control-gutter-mobile, calc(var(--rt-carousel-control-size, 2.5rem) + 0.25rem));
+	}
+}

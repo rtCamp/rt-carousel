@@ -12,7 +12,12 @@ import {
 	DYNAMIC_LIST_CONTAINER_SELECTOR,
 	CAROUSEL_SLIDE_SELECTOR,
 } from './dynamic-list-selectors';
-import { normalizeContainScroll, applyTransitionOverrides } from './embla-options';
+import {
+	normalizeContainScroll,
+	applyStackedOverrides,
+	withReducedMotion,
+} from './embla-options';
+import { observeViewportBox } from './viewport-box';
 
 type ElementWithRef = {
 	ref?: HTMLElement | null;
@@ -408,16 +413,19 @@ store( 'rt-carousel/carousel', {
 						slidesToScroll = rawOptions.slidesToScroll;
 					}
 
-					const options: EmblaOptionsType = applyTransitionOverrides(
-						{
-							...rawOptions,
-							align,
-							containScroll: normalizeContainScroll( rawOptions.containScroll ),
-							direction,
-							slidesToScroll,
-							container: dynamicListContainer || null,
-						},
-						context.transition,
+					const options: EmblaOptionsType = withReducedMotion(
+						applyStackedOverrides(
+							{
+								...rawOptions,
+								align,
+								containScroll: normalizeContainScroll( rawOptions.containScroll ),
+								direction,
+								slidesToScroll,
+								container: dynamicListContainer || null,
+							},
+							{ transition: context.transition, useTabs: !! context.useTabs },
+						),
+						{ duration: 0 },
 					);
 
 					const plugins = [];
@@ -427,17 +435,32 @@ store( 'rt-carousel/carousel', {
 					}
 
 					if ( context.autoplay ) {
-						plugins.push( Autoplay( context.autoplay as AutoplayOptionsType ) );
+						plugins.push(
+							Autoplay(
+								withReducedMotion( context.autoplay as AutoplayOptionsType, {
+									playOnInit: false,
+									stopOnInteraction: true,
+								} ),
+							),
+						);
 					}
 
 					if ( context.autoScroll ) {
-						plugins.push( AutoScroll( context.autoScroll as AutoScrollOptionsType ) );
+						plugins.push(
+							AutoScroll(
+								withReducedMotion( context.autoScroll as AutoScrollOptionsType, {
+									playOnInit: false,
+									stopOnInteraction: true,
+								} ),
+							),
+						);
 					}
 
 					const embla = EmblaCarousel( viewport, options, plugins );
 
 					emblaInstances.set( viewport, embla );
 					viewport[ EMBLA_KEY ] = embla;
+					const stopViewportBox = observeViewportBox( viewport );
 
 					const updateState = () => {
 						const previousSelectedIndex = context.selectedIndex;
@@ -471,9 +494,23 @@ store( 'rt-carousel/carousel', {
 						context.isPlaying = false;
 					} );
 
+					embla.on( 'autoScroll:play', () => {
+						context.isPlaying = true;
+					} );
+
+					embla.on( 'autoScroll:stop', () => {
+						context.isPlaying = false;
+					} );
+
+					// Autoplay and Auto Scroll start while Embla is being created,
+					// before the listeners above are attached.
+					const { autoplay, autoScroll } = embla.plugins?.() ?? {};
+					context.isPlaying = !! ( autoplay?.isPlaying() || autoScroll?.isPlaying() );
+
 					updateState();
 
 					return () => {
+						stopViewportBox();
 						embla.destroy();
 						emblaInstances.delete( viewport );
 						delete viewport[ EMBLA_KEY ];

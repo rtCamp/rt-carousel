@@ -37,6 +37,8 @@ export default function Edit() {
 			const api = contextApi || getEmblaFromDOM();
 
 			if ( ! api ) {
+				setScrollSnaps( [] );
+				setSelectedIndex( 0 );
 				return false;
 			}
 
