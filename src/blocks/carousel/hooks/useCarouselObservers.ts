@@ -122,9 +122,13 @@ export function useCarouselObservers(
 			lastSlideCount = currentCount;
 
 			if ( changed && currentCount === 0 ) {
-				// Template removed or emptied — destroy to avoid stale references.
-				emblaRef.current?.destroy();
-				emblaRef.current = undefined;
+				// Only destroy if the active Embla instance is still bound to the removed
+				// dynamic list container; a new slide-based instance may already be active.
+				const activeContainer = emblaRef.current?.containerNode?.();
+				if ( activeContainer?.matches?.( DYNAMIC_LIST_CONTAINER_SELECTOR ) ) {
+					emblaRef.current?.destroy();
+					emblaRef.current = undefined;
+				}
 				return false;
 			}
 
