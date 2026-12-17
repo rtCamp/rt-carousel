@@ -13,6 +13,22 @@
 	--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / var(--rt-carousel-slides-per-view) - var(--rt-carousel-gap, 0px));
 }
 
+/* Tablet: cap Slides per View at 2 */
+@media (max-width: 781px) {
+
+	:where(.rt-carousel) {
+		--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / min(var(--rt-carousel-slides-per-view), 2) - var(--rt-carousel-gap, 0px));
+	}
+}
+
+/* Mobile: collapse Slides per View to 1 */
+@media (max-width: 599px) {
+
+	:where(.rt-carousel) {
+		--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / min(var(--rt-carousel-slides-per-view), 1) - var(--rt-carousel-gap, 0px));
+	}
+}
+
 /* Full alignment needs to break out of the container */
 :where(.rt-carousel.alignfull) {
 	width: 100vw;
