@@ -241,6 +241,14 @@ export default function Edit( {
 	// Subscribe to Embla events to update scrollProgress, selectedIndex, and slideCount
 	useEffect( () => {
 		if ( ! emblaApi ) {
+			setScrollSnaps( [] );
+			setSlideCount( 0 );
+			setScrollProgress( 0 );
+			setCanScrollPrev( false );
+			setCanScrollNext( false );
+			if ( ! useTabsRef.current ) {
+				setSelectedIndex( 0 );
+			}
 			return;
 		}
 

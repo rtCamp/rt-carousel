@@ -4,7 +4,7 @@ import type { CarouselAttributes } from './types';
 
 export type EditorCarouselContextType = {
 	emblaApi: EmblaCarouselType | undefined;
-	setEmblaApi: ( api: EmblaCarouselType ) => void;
+	setEmblaApi: ( api: EmblaCarouselType | undefined ) => void;
 	canScrollPrev: boolean;
 	canScrollNext: boolean;
 	setCanScrollPrev: ( value: boolean ) => void;

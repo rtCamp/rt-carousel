@@ -162,13 +162,25 @@ export default function Edit( {
 	);
 
 	useEffect( () => {
-		if ( ! emblaApiRef.current ) {
+		if ( slideCount === 0 ) {
+			if ( emblaApiRef.current ) {
+				emblaApiRef.current.destroy();
+				emblaApiRef.current = undefined;
+				setEmblaApi( undefined );
+			}
 			return;
 		}
+
 		// Defer until after React's commit phase so the new slide DOM is ready.
-		const timerId = setTimeout( () => emblaApiRef.current?.reInit(), 0 );
+		const timerId = setTimeout( () => {
+			if ( ! emblaApiRef.current ) {
+				initEmblaRef.current?.();
+			} else {
+				emblaApiRef.current.reInit();
+			}
+		}, 0 );
 		return () => clearTimeout( timerId );
-	}, [ slideCount ] );
+	}, [ slideCount, setEmblaApi ] );
 
 	/**
 	 * Scroll Embla to the selected slide when the user picks a slide from the
