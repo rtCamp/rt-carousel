@@ -166,8 +166,8 @@ export default function Edit( {
 			if ( emblaApiRef.current ) {
 				emblaApiRef.current.destroy();
 				emblaApiRef.current = undefined;
-				setEmblaApi( undefined );
 			}
+			setEmblaApi( undefined );
 			return;
 		}
 
