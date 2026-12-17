@@ -82,7 +82,8 @@
 	> .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
 	> .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text) {
 		box-sizing: border-box;
-		padding-inline: var(--rt-carousel-overlay-safe-padding, calc(var(--rt-carousel-control-inset, 0.5rem) + var(--rt-carousel-control-size, 2.5rem) + 0.5rem));
+		/* stylelint-disable-next-line declaration-no-important */
+		padding-inline: var(--rt-carousel-overlay-safe-padding, calc(var(--rt-carousel-control-inset, 0.5rem) + var(--rt-carousel-control-size, 2.5rem) + 0.5rem)) !important;
 	}
 }
 
