@@ -335,6 +335,7 @@ export default function Edit( {
 				createBlock( 'rt-carousel/carousel-slide', {}, template.innerBlocks() ),
 			);
 
+		setSelectedIndex( 0 );
 		replaceInnerBlocks(
 			clientId,
 			buildInitialBlocks( viewportChildren ),
@@ -347,6 +348,7 @@ export default function Edit( {
 	 */
 	const handleSkip = () => {
 		shouldFocusEmptyViewport.current = true;
+		setSelectedIndex( 0 );
 		replaceInnerBlocks(
 			clientId,
 			buildInitialBlocks(),
