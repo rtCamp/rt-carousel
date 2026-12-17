@@ -76,7 +76,7 @@
 // and avoiding nested carousels, query wrappers, and featured images.
 :where(.rt-carousel:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-overlay, > :not(.rt-carousel) > .rt-carousel-controls.is-style-overlay)) > .embla > .embla__container {
 
-	> .embla__slide > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-query, .wp-block-terms-query),
+	> .embla__slide > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image, .wp-block-query, .wp-block-terms-query),
 	> .embla__slide > .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
 	> .embla__slide > .wp-block-terms-query > .wp-block-term-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text),
 	> .wp-block-query > .wp-block-post-template > li > :not(.wp-block-cover, .wp-block-image, .wp-block-media-text, .wp-block-post-featured-image),
