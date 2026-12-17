@@ -309,6 +309,19 @@ export default function Edit( {
 		setSetupStep( 'template' );
 	};
 
+	const buildInitialBlocks = (
+		viewportChildren: ReturnType<typeof createBlock>[] = [],
+	) => {
+		const viewport = createBlock(
+			'rt-carousel/carousel-viewport',
+			{},
+			viewportChildren,
+		);
+		return useTabs
+			? [ createBlock( 'rt-carousel/carousel-tab-list', {} ), viewport ]
+			: [ viewport, createNavGroup() ];
+	};
+
 	/**
 	 * Handle the selection of a slide template during setup.
 	 *
@@ -324,10 +337,7 @@ export default function Edit( {
 
 		replaceInnerBlocks(
 			clientId,
-			[
-				createBlock( 'rt-carousel/carousel-viewport', {}, viewportChildren ),
-				createNavGroup(),
-			],
+			buildInitialBlocks( viewportChildren ),
 			false,
 		);
 	};
@@ -339,7 +349,7 @@ export default function Edit( {
 		shouldFocusEmptyViewport.current = true;
 		replaceInnerBlocks(
 			clientId,
-			[ createBlock( 'rt-carousel/carousel-viewport', {} ), createNavGroup() ],
+			buildInitialBlocks(),
 			false,
 		);
 	};
