@@ -72,6 +72,22 @@
 	padding-inline: var(--rt-carousel-control-inset, 0.5rem);
 }
 
+// Keep overlay buttons clearly legible over dark, light, or busy slide media.
+.rt-carousel-controls.is-style-overlay {
+	--rt-carousel-control-bg: rgba(255, 255, 255, 0.9);
+	--rt-carousel-control-bg-hover: #fff;
+	--rt-carousel-control-border: 1px solid rgba(28, 28, 28, 0.15);
+	--rt-carousel-control-border-hover: 1px solid rgba(28, 28, 28, 0.45);
+}
+
+.rt-carousel-controls.is-style-overlay .rt-carousel-controls__btn {
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.rt-carousel-controls.is-style-overlay .rt-carousel-controls__btn:disabled {
+	opacity: 0.4;
+}
+
 // Keep slide text clear of overlay arrows while preserving full-bleed media
 // and avoiding nested carousels, query wrappers, and featured images.
 :where(.rt-carousel:not([data-axis="y"]):has(> .rt-carousel-controls.is-style-overlay, > :not(.rt-carousel) > .rt-carousel-controls.is-style-overlay)) > .embla > .embla__container {
