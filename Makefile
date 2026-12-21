@@ -44,32 +44,14 @@ dist:
 	@rm -rf $(BUILD_DIR)
 	@mkdir -p $(BUILD_DIR)/$(PLUGIN_SLUG)
 	
-	@# Copy Files
+	@# Copy Files (matching release workflow's .distignore)
 	@rsync -r \
-		--exclude='.*' \
-		--exclude='node_modules' \
-		--exclude='tests' \
-		--exclude='wp-assets' \
-		--exclude='phpunit.xml.dist' \
-		--exclude='phpcs.xml.dist' \
-		--exclude='phpstan.neon.dist' \
-		--exclude='babel.config.js' \
-		--exclude='commitlint.config.js' \
-		--exclude='jest.config.js' \
-		--exclude='webpack.config.js' \
-		--exclude='package.json' \
-		--exclude='package-lock.json' \
-		--exclude='blueprint.json' \
-		--exclude='tsconfig.json' \
-		--exclude='Makefile' \
-		--exclude='CHANGELOG.md' \
-		--exclude='DEVELOPMENT.md' \
-		--exclude='src' \
 		--exclude='$(BUILD_DIR)' \
-		--exclude='*.zip' \
+		--exclude-from=.distignore \
 		./ $(BUILD_DIR)/$(PLUGIN_SLUG)/
 	
 	@echo "Zipping..."
+	@rm -f $(ZIP_NAME)
 	@cd $(BUILD_DIR) && zip -r ../$(ZIP_NAME) $(PLUGIN_SLUG)
 	@echo "Done! Plugin zip created at $(ZIP_NAME)"
 	@rm -rf $(BUILD_DIR)
