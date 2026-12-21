@@ -172,3 +172,8 @@
 .rt-carousel-controls.is-style-outside {
 	--rt-carousel-control-z: 20;
 }
+
+// Align Overlay controls with .embla inside the editor's 0.625rem padding.
+:where(.rt-carousel:not([data-axis="y"])) .rt-carousel-controls.is-style-overlay {
+	inset-inline: 0.625rem;
+}
