@@ -92,13 +92,17 @@ rtCarousel is the successor to Carousel Kit. Simply install and activate rtCarou
 * New: Add arrow position options (below, overlay, outside) to the Carousel Controls block.
 * New: Add Slides per View setting (1–6) to the Carousel block with gap-aware sizing.
 * New: Respect `prefers-reduced-motion` in carousel animations, indicators, Autoplay, and Auto Scroll.
+* Fix: Fix v2.1.0 upgrade block validation, responsive tablet/mobile layouts for column presets and Slides per View, RTL counter digit ordering, overlay controls slide clearance, and editor state/Tabs wizard sync.
+* Fix: Prevent vertical slide overflow and overlap, and observe all slides for resize updates in the editor.
+* Fix: Enhance overlay button visibility and alignment in the editor and add an insertion guard for carousel navigation blocks.
 * Fix: Add term template columns class for grid layouts in Terms Query carousels.
 * Fix: Account for gap in column block style width calculations.
 * Fix: Fix carousel tab indexing and improve mobile responsiveness.
 * Fix: Allow carousel block markup through KSES for users without `unfiltered_html`.
 * Fix: Scroll editor carousel to the snap containing the selected slide.
 * Fix: Set `isPlaying` while Auto Scroll is running.
-* Security: Update Composer and npm dependencies for security fixes.
+* Security: Update Composer and npm dependencies (including `@types/react`) for security fixes.
+* Tweak: Streamline distribution ZIP packaging using `.distignore` exclusions.
 * Tweak: Update "Tested up to" WordPress version to 7.2.
 * Tweak: Upgrade `@wordpress/scripts` to v37, Node.js to 24, and migrate Jest and ESLint configurations.
 * Tweak: Update PHPUnit `PluginTest` block count and add CI workflow for PHPUnit tests.

@@ -8,6 +8,9 @@
 * Respect `prefers-reduced-motion` in carousel animations, indicators, Autoplay, and Auto Scroll. [#211](https://github.com/rtCamp/rt-carousel/pull/211)
 
 ### Bug Fixes
+* Fix v2.1.0 upgrade block validation, responsive tablet/mobile layouts for column presets and Slides per View, RTL counter digit ordering, overlay controls slide clearance, and editor state/Tabs wizard sync. [#235](https://github.com/rtCamp/rt-carousel/pull/235)
+* Prevent vertical slide overflow and overlap, and observe all slides for resize updates in the editor. [#234](https://github.com/rtCamp/rt-carousel/pull/234)
+* Enhance overlay button visibility and alignment in the editor and add an insertion guard for carousel navigation blocks. [#237](https://github.com/rtCamp/rt-carousel/pull/237)
 * Add term template columns class for grid layouts in Terms Query carousels. [#230](https://github.com/rtCamp/rt-carousel/pull/230)
 * Account for gap in column block style width calculations. [#150](https://github.com/rtCamp/rt-carousel/pull/150)
 * Fix carousel tab indexing and improve mobile responsiveness. [#178](https://github.com/rtCamp/rt-carousel/pull/178)
@@ -16,9 +19,10 @@
 * Set `isPlaying` while Auto Scroll is running. [#206](https://github.com/rtCamp/rt-carousel/pull/206)
 
 ### Security
-* Update Composer and npm dependencies for security fixes. [#221](https://github.com/rtCamp/rt-carousel/pull/221)
+* Update Composer and npm dependencies (including `@types/react`) for security fixes. [#221](https://github.com/rtCamp/rt-carousel/pull/221) [#238](https://github.com/rtCamp/rt-carousel/pull/238)
 
 ### Maintenance
+* Streamline distribution ZIP packaging using `.distignore` exclusions. [#239](https://github.com/rtCamp/rt-carousel/pull/239)
 * Update "Tested up to" WordPress version to 7.2.
 * Upgrade `@wordpress/scripts` to v37, Node.js to 24, and migrate Jest and ESLint configurations. [#216](https://github.com/rtCamp/rt-carousel/pull/216)
 * Update `PluginTest` block count to include Tab List and add CI workflow for PHPUnit tests. [#222](https://github.com/rtCamp/rt-carousel/pull/222)
