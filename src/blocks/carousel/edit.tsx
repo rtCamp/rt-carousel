@@ -404,7 +404,7 @@ export default function Edit( {
 				autoplay: false,
 				autoScroll: false,
 				axis: 'x',
-				inactiveModeBlocks: removedNavBlocks.length > 0 ? removedNavBlocks.map( toBlockTemplate ) : undefined,
+				inactiveModeBlocks: hasInnerBlocks ? removedNavBlocks.map( toBlockTemplate ) : undefined,
 			} );
 			const tabListExists = findBlockDeep( ownBlocks, 'rt-carousel/carousel-tab-list' );
 			if ( ! tabListExists ) {
@@ -439,9 +439,9 @@ export default function Edit( {
 				const savedNav = inactiveModeBlocks.filter(
 					( [ name ] ) => name !== 'rt-carousel/carousel-tab-list',
 				);
-				const navBlocks = savedNav.length > 0
-					? createBlocksFromInnerBlocksTemplate( savedNav )
-					: [ createNavGroup() ];
+				const navBlocks = attributes.inactiveModeBlocks === undefined
+					? [ createNavGroup() ]
+					: createBlocksFromInnerBlocksTemplate( savedNav );
 				navBlocks.forEach( ( block ) => insertBlock( block, undefined, clientId, false ) );
 			} else if ( ! controlsExist || ! counterExist || ! dotsExist ) {
 				const navGroup = ownBlocks.find(
