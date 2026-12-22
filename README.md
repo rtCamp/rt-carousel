@@ -46,12 +46,12 @@ rtCarousel supports all modern browsers:
 
 | Browser | Minimum Version |
 | ------- | --------------- |
-| Chrome  | 80+             |
-| Firefox | 74+             |
-| Safari  | 14+             |
-| Edge    | 80+             |
+| Chrome  | 105+            |
+| Firefox | 121+            |
+| Safari  | 16.4+           |
+| Edge    | 105+            |
 
-> **Note:** Internet Explorer is not supported. The plugin requires ES2020+ features (optional chaining, nullish coalescing) and CSS custom properties.
+> **Note:** Internet Explorer is not supported. The plugin requires ES2020+ features (optional chaining, nullish coalescing), CSS custom properties, and modern CSS selectors (`:has()`, `:dir()`).
 
 ## Block Structure
 
