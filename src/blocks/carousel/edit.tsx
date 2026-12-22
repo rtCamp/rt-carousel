@@ -408,28 +408,23 @@ export default function Edit( {
 			} );
 			const tabListExists = findBlockDeep( ownBlocks, 'rt-carousel/carousel-tab-list' );
 			if ( ! tabListExists ) {
-				// Auto-insert tab list as first child (before viewport)
-				const savedTabList = inactiveModeBlocks.filter(
+				// Kept tab lists, or a new one, go first (before viewport).
+				const savedTabLists = inactiveModeBlocks.filter(
 					( [ name ] ) => name === 'rt-carousel/carousel-tab-list',
 				);
-				insertBlock(
-					savedTabList.length > 0
-						? createBlocksFromInnerBlocksTemplate( savedTabList )[ 0 ]
-						: createBlock( 'rt-carousel/carousel-tab-list', {} ),
-					0,
-					clientId,
-					false,
-				);
+				const tabLists = savedTabLists.length > 0
+					? createBlocksFromInnerBlocksTemplate( savedTabLists )
+					: [ createBlock( 'rt-carousel/carousel-tab-list', {} ) ];
+				tabLists.forEach( ( block, index ) => insertBlock( block, index, clientId, false ) );
 			}
 			if ( idsToRemove.length > 0 ) {
 				removeBlocks( idsToRemove, false );
 			}
 		} else {
 			const tabListBlocks = findAllBlocksDeep( ownBlocks, 'rt-carousel/carousel-tab-list' );
-			const [ firstTabList ] = tabListBlocks;
 			setAttributes( {
 				useTabs: false,
-				inactiveModeBlocks: firstTabList ? [ toBlockTemplate( firstTabList ) ] : undefined,
+				inactiveModeBlocks: tabListBlocks.length > 0 ? tabListBlocks.map( toBlockTemplate ) : undefined,
 			} );
 			const tabListIds = tabListBlocks.map( ( b ) => b.clientId );
 			if ( tabListIds.length > 0 ) {

@@ -921,4 +921,59 @@ describe( 'useTabs toggle', () => {
 			} ),
 		);
 	} );
+
+	it( 'keeps and restores every tab list when toggling Use as Tabs off and on', () => {
+		mockBlocks = [
+			{ name: 'rt-carousel/carousel-tab-list', clientId: 'tabs-a', attributes: { labels: [ 'A' ] }, innerBlocks: [] },
+			{ name: 'rt-carousel/carousel-tab-list', clientId: 'tabs-b', attributes: { labels: [ 'B' ] }, innerBlocks: [] },
+			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', attributes: {}, innerBlocks: [] },
+		];
+		const savedTabLists: BlockTemplate[] = [
+			[ 'rt-carousel/carousel-tab-list', { labels: [ 'A' ] }, [] ],
+			[ 'rt-carousel/carousel-tab-list', { labels: [ 'B' ] }, [] ],
+		];
+		const setAttributes = jest.fn();
+		const { rerender } = render(
+			<Edit
+				attributes={ { ...createAttributes(), useTabs: true } }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+		const findToggle = () =>
+			( ToggleControl as unknown as jest.Mock ).mock.calls.filter(
+				( [ props ] ) => props.label === 'Use as Tabs',
+			).pop();
+
+		findToggle()[ 0 ].onChange( false );
+		expect( setAttributes ).toHaveBeenCalledWith( { useTabs: false, inactiveModeBlocks: savedTabLists } );
+
+		mockBlocks = [
+			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', attributes: {}, innerBlocks: [] },
+		];
+		mockInsertBlock.mockClear();
+		rerender(
+			<Edit
+				attributes={ { ...createAttributes(), inactiveModeBlocks: savedTabLists } }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+		findToggle()[ 0 ].onChange( true );
+
+		expect( mockInsertBlock ).toHaveBeenNthCalledWith(
+			1,
+			{ name: 'rt-carousel/carousel-tab-list', attributes: { labels: [ 'A' ] }, innerBlocks: [] },
+			0,
+			'test-client-id',
+			false,
+		);
+		expect( mockInsertBlock ).toHaveBeenNthCalledWith(
+			2,
+			{ name: 'rt-carousel/carousel-tab-list', attributes: { labels: [ 'B' ] }, innerBlocks: [] },
+			1,
+			'test-client-id',
+			false,
+		);
+	} );
 } );
