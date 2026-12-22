@@ -582,21 +582,25 @@ export default function Edit( {
 									) }
 								</>
 							) }
-							<SelectControl
-								label={ __( 'Direction', 'rt-carousel' ) }
-								value={ direction }
-								options={ [
-									{ label: __( 'Left to Right (LTR)', 'rt-carousel' ), value: 'ltr' },
-									{ label: __( 'Right to Left (RTL)', 'rt-carousel' ), value: 'rtl' },
-								] }
-								onChange={ ( value ) =>
-									setAttributes( { direction: value } )
-								}
-								help={ __(
-									'Choose content direction. RTL is typically used for Arabic, Hebrew, and other right-to-left languages.',
-									'rt-carousel',
-								) }
-							/>
+						</>
+					) }
+					<SelectControl
+						label={ __( 'Direction', 'rt-carousel' ) }
+						value={ direction }
+						options={ [
+							{ label: __( 'Left to Right (LTR)', 'rt-carousel' ), value: 'ltr' },
+							{ label: __( 'Right to Left (RTL)', 'rt-carousel' ), value: 'rtl' },
+						] }
+						onChange={ ( value ) =>
+							setAttributes( { direction: value } )
+						}
+						help={ __(
+							'Choose content direction. RTL is typically used for Arabic, Hebrew, and other right-to-left languages.',
+							'rt-carousel',
+						) }
+					/>
+					{ ! useTabs && (
+						<>
 							<SelectControl
 								label={ __( 'Orientation', 'rt-carousel' ) }
 								value={ axis }

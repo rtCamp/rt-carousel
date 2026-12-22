@@ -504,6 +504,27 @@ describe( 'useTabs toggle', () => {
 		expect( toggleCall[ 0 ].checked ).toBe( false );
 	} );
 
+	it( 'keeps the Direction control in tabs mode', () => {
+		( SelectControl as unknown as jest.Mock ).mockClear();
+		const setAttributes = jest.fn();
+		render(
+			<Edit
+				attributes={ { ...createAttributes(), useTabs: true, direction: 'rtl' } }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+
+		const selectCalls = ( SelectControl as unknown as jest.Mock ).mock.calls;
+		const directionCall = selectCalls.find( ( [ props ] ) => props.label === 'Direction' );
+
+		expect( directionCall[ 0 ].value ).toBe( 'rtl' );
+		expect( selectCalls.some( ( [ props ] ) => props.label === 'Orientation' ) ).toBe( false );
+
+		directionCall[ 0 ].onChange( 'ltr' );
+		expect( setAttributes ).toHaveBeenCalledWith( { direction: 'ltr' } );
+	} );
+
 	it( 'inserts a tab list block when toggling Use as Tabs ON if no tab list exists', () => {
 		mockBlocks = [
 			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', innerBlocks: [] },
