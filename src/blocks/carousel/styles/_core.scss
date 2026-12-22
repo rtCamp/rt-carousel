@@ -2,6 +2,31 @@
 	position: relative;
 	width: 100%;
 	--rt-carousel-slide-width: 100%;
+
+	/*
+	 * "Slides per view": the count is set inline by the block. The var() below
+	 * is resolved on this element, so when the count is unset (`initial`, which
+	 * also stops a parent carousel's count reaching a nested one) the width
+	 * becomes invalid and slides fall back to --rt-carousel-slide-width.
+	 */
+	--rt-carousel-slides-per-view: initial;
+	--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / var(--rt-carousel-slides-per-view) - var(--rt-carousel-gap, 0px));
+}
+
+/* Tablet: cap Slides per View at 2 */
+@media (max-width: 781px) {
+
+	:where(.rt-carousel) {
+		--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / min(var(--rt-carousel-slides-per-view), 2) - var(--rt-carousel-gap, 0px));
+	}
+}
+
+/* Mobile: collapse Slides per View to 1 */
+@media (max-width: 599px) {
+
+	:where(.rt-carousel) {
+		--rt-carousel-spv-width: calc((100% + var(--rt-carousel-gap, 0px)) / min(var(--rt-carousel-slides-per-view), 1) - var(--rt-carousel-gap, 0px));
+	}
 }
 
 /* Full alignment needs to break out of the container */
@@ -37,8 +62,8 @@
 :where(.rt-carousel) .embla__slide,
 :where(.rt-carousel) .embla .wp-block-post-template li,
 :where(.rt-carousel) .embla .wp-block-term-template li {
-	flex: 0 0 var(--rt-carousel-slide-width, 100%);
-	max-width: var(--rt-carousel-slide-width, 100%);
+	flex: 0 0 var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
+	max-width: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
 	min-width: 0;
 	box-sizing: border-box;
 
@@ -108,13 +133,53 @@
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-post-template li,
 :where(.rt-carousel[data-axis="y"]) .embla .wp-block-term-template li {
 	margin-inline-end: 0;
+	max-width: 100%;
+	height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
+	max-height: var(--rt-carousel-spv-width, var(--rt-carousel-slide-width, 100%));
+	overflow: hidden;
+
+	/* Fill vertical slide media cleanly without blank gaps or overflow */
+	.wp-block-image,
+	.wp-block-post-featured-image {
+		width: 100%;
+		margin: 0;
+		min-height: 0;
+		max-height: 100%;
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+
+		> a,
+		.components-resizable-box__container {
+			min-height: 0;
+			max-height: 100%;
+			max-width: 100%;
+			width: 100%;
+			height: 100%;
+			flex: 1 1 auto;
+			display: flex;
+		}
+
+		img {
+			min-height: 0;
+			max-height: 100%;
+			max-width: 100%;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			flex: 1 1 auto;
+		}
+
+		figcaption {
+			flex: 0 0 auto;
+		}
+	}
 }
 
 /* Vertical + Loop specific */
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla__slide,
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla .wp-block-post-template li,
 :where(.rt-carousel[data-axis="y"][data-loop="true"]) .embla .wp-block-term-template li {
-	max-height: var(--rt-carousel-slide-width, 100%);
 	margin-block-end: var(--rt-carousel-gap, 0);
 }
 

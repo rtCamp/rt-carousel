@@ -2,9 +2,9 @@
 Contributors: rtcamp, iamdanih17, immasud, gagan0123, up1512001, mi5t4n, aviral89, vishal4669, imrraaj, aishwarryapande
 Tags: carousel, slider, block, interactivity-api, embla
 Requires at least: 6.6
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.1.0
+Stable tag: 3.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ A modular, high-performance carousel block for WordPress, powered by the Interac
 * **High Performance** – Powered by Embla Carousel v8
 * **Interactivity API** – Reactive state management with zero hydration overhead
 * **Query Loop Support** – Each post in a Query Loop becomes a slide automatically
-* **Accessibility** – W3C-compliant roles, labels, and keyboard navigation
+* **Accessibility** – W3C-compliant roles, labels, keyboard navigation, and reduced-motion support
 * **RTL Support** – Built-in support for Right-to-Left languages
 
 = Block Components =
@@ -30,6 +30,9 @@ A modular, high-performance carousel block for WordPress, powered by the Interac
 3. **Carousel Slide** – Container for individual slides
 4. **Carousel Controls** – Previous/Next navigation buttons
 5. **Carousel Dots** – Pagination indicators
+6. **Carousel Progress** – Progress bar for the carousel
+7. **Carousel Counter** – Current slide counter for the carousel
+8. **Tab List** – Tab navigation for a carousel in tabs mode
 
 = Use Cases =
 
@@ -69,7 +72,7 @@ Yes. Add a Query Loop inside the Carousel Viewport, and each post becomes a slid
 
 = Is it accessible? =
 
-Yes. The carousel follows W3C accessibility guidelines with proper ARIA roles, labels, and full keyboard navigation.
+Yes. The carousel follows W3C accessibility guidelines with proper ARIA roles, labels, and full keyboard navigation. It also respects the reduced-motion setting: slides, dots and the progress bar change without animation, and Autoplay / Auto Scroll do not start.
 
 = Can I have multiple carousels on the same page? =
 
@@ -84,6 +87,25 @@ rtCarousel is the successor to Carousel Kit. Simply install and activate rtCarou
 1. Carousel block in the editor with multiple slides
 
 == Changelog ==
+
+= 3.0.0 =
+* New: Add arrow position options (below, overlay, outside) to the Carousel Controls block.
+* New: Add Slides per View setting (1–6) to the Carousel block with gap-aware sizing.
+* New: Respect `prefers-reduced-motion` in carousel animations, indicators, Autoplay, and Auto Scroll.
+* Fix: Fix v2.1.0 upgrade block validation, responsive tablet/mobile layouts for column presets and Slides per View, RTL counter digit ordering, overlay controls slide clearance, and editor state/Tabs wizard sync.
+* Fix: Prevent vertical slide overflow and overlap, and observe all slides for resize updates in the editor.
+* Fix: Enhance overlay button visibility and alignment in the editor and add an insertion guard for carousel navigation blocks.
+* Fix: Add term template columns class for grid layouts in Terms Query carousels.
+* Fix: Account for gap in column block style width calculations.
+* Fix: Fix carousel tab indexing and improve mobile responsiveness.
+* Fix: Allow carousel block markup through KSES for users without `unfiltered_html`.
+* Fix: Scroll editor carousel to the snap containing the selected slide.
+* Fix: Set `isPlaying` while Auto Scroll is running.
+* Security: Update Composer and npm dependencies (including `@types/react`) for security fixes.
+* Tweak: Streamline distribution ZIP packaging using `.distignore` exclusions.
+* Tweak: Update "Tested up to" WordPress version to 7.2.
+* Tweak: Upgrade `@wordpress/scripts` to v37, Node.js to 24, and migrate Jest and ESLint configurations.
+* Tweak: Update PHPUnit `PluginTest` block count and add CI workflow for PHPUnit tests.
 
 = 2.1.0 =
 * New: add fade transition option.

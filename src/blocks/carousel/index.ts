@@ -3,9 +3,11 @@ import {
 	registerBlockStyle,
 	type BlockConfiguration,
 } from '@wordpress/blocks';
+import { addFilter } from '@wordpress/hooks';
 import Edit from './edit';
 import Save from './save';
 import deprecated from './deprecated';
+import { canInsertCarouselNavBlock } from './can-insert';
 import './style.scss';
 import './editor.scss';
 import metadata from './block.json';
@@ -23,6 +25,12 @@ registerBlockType( metadata as BlockConfiguration<CarouselAttributes>, {
 		return attributes.useTabs ? __( 'Tabs', 'rt-carousel' ) : undefined;
 	},
 } );
+
+addFilter(
+	'blockEditor.__unstableCanInsertBlockType',
+	'rt-carousel/restrict-nav-blocks-in-slide',
+	canInsertCarouselNavBlock,
+);
 
 const styles = [
 	{

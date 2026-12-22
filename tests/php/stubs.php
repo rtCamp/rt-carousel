@@ -105,6 +105,23 @@ if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 		}
 
 		/**
+		 * @param string $class_name Class name to add.
+		 *
+		 * @return bool Always true.
+		 */
+		public function add_class( string $class_name ): bool {
+			if ( $this->has_class( $class_name ) ) {
+				return true;
+			}
+
+			$element  = $this->elements[ $this->cursor ];
+			$existing = trim( $element->getAttribute( 'class' ) );
+			$element->setAttribute( 'class', '' === $existing ? $class_name : $existing . ' ' . $class_name );
+
+			return true;
+		}
+
+		/**
 		 * @return string The updated HTML.
 		 */
 		public function get_updated_html(): string {

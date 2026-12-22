@@ -44,9 +44,9 @@ export function useCarouselObservers(
 		// that fire due to DOM churn during the init itself.
 		let fullInitPending = false;
 
-		const lastWidths = new WeakMap<Element, number>();
+		const lastSizes = new WeakMap<Element, { width: number; height: number }>();
 		let lastSlideCount = 0;
-		let observedSlide: Element | null = null;
+		const observedSlides = new Set<Element>();
 
 		const resizeObserver = new ResizeObserver( ( entries ) => {
 			if ( fullInitPending ) {
@@ -57,17 +57,20 @@ export function useCarouselObservers(
 
 			for ( const entry of entries ) {
 				const el = entry.target;
-				const newWidth = entry.contentRect.width;
-				const previousWidth = lastWidths.get( el );
+				const { width, height } = entry.contentRect;
+				const previousSize = lastSizes.get( el );
 
-				lastWidths.set( el, newWidth );
+				lastSizes.set( el, { width, height } );
 
-				// Skip first observation — establish baseline width.
-				if ( previousWidth === undefined ) {
+				// Skip first observation — establish baseline size.
+				if ( previousSize === undefined ) {
 					continue;
 				}
 
-				if ( Math.abs( newWidth - previousWidth ) > 1 ) {
+				if (
+					Math.abs( width - previousSize.width ) > 1 ||
+					Math.abs( height - previousSize.height ) > 1
+				) {
 					shouldReInit = true;
 				}
 			}
@@ -84,22 +87,26 @@ export function useCarouselObservers(
 
 		const updateSlideObservation = () => {
 			const container = viewportEl.querySelector( CAROUSEL_CONTAINER_SELECTOR );
-			const firstSlide =
-				container?.querySelector( CAROUSEL_SLIDE_SELECTOR ) ?? null;
+			const currentSlides = new Set(
+				container
+					? Array.from( container.querySelectorAll( CAROUSEL_SLIDE_SELECTOR ) ).filter(
+						( slide ) => slide.closest( '.embla' ) === viewportEl,
+					)
+					: [],
+			);
 
-			if ( firstSlide === observedSlide ) {
-				return;
+			for ( const slide of observedSlides ) {
+				if ( ! currentSlides.has( slide ) ) {
+					resizeObserver.unobserve( slide );
+					observedSlides.delete( slide );
+				}
 			}
 
-			if ( observedSlide ) {
-				resizeObserver.unobserve( observedSlide );
-			}
-
-			if ( firstSlide ) {
-				observedSlide = firstSlide;
-				resizeObserver.observe( firstSlide );
-			} else {
-				observedSlide = null;
+			for ( const slide of currentSlides ) {
+				if ( ! observedSlides.has( slide ) ) {
+					observedSlides.add( slide );
+					resizeObserver.observe( slide );
+				}
 			}
 		};
 
@@ -115,9 +122,13 @@ export function useCarouselObservers(
 			lastSlideCount = currentCount;
 
 			if ( changed && currentCount === 0 ) {
-				// Template removed or emptied — destroy to avoid stale references.
-				emblaRef.current?.destroy();
-				emblaRef.current = undefined;
+				// Only destroy if the active Embla instance is still bound to the removed
+				// dynamic list container; a new slide-based instance may already be active.
+				const activeContainer = emblaRef.current?.containerNode?.();
+				if ( activeContainer?.matches?.( DYNAMIC_LIST_CONTAINER_SELECTOR ) ) {
+					emblaRef.current?.destroy();
+					emblaRef.current = undefined;
+				}
 				return false;
 			}
 

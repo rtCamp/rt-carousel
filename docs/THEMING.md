@@ -7,8 +7,9 @@ Easily theme the carousel using CSS variables or block supports. Navigation bloc
 ### Core Layout
 | Variable | Description |
 | :--- | :--- |
-| `--rt-carousel-gap` | Controlled by the `slideGap` attribute. Applied as margin to slides. |
-| `--rt-carousel-slide-width` | Controls the width of each slide. Defaults to 100% or set by column variants. |
+| `--rt-carousel-gap` | Controlled by the `slideGap` attribute. Applied as gap/margin to slides. Must include a length unit (e.g. `0px`, not unitless `0`) when overridden in CSS so `calc()` remains valid. |
+| `--rt-carousel-slide-width` | Controls the width of each slide. Defaults to 100% or set by column variants. Ignored when `--rt-carousel-slides-per-view` is set. |
+| `--rt-carousel-slides-per-view` | Number of slides visible at once, set inline by the `slidesPerView` attribute. Gap-aware, and takes priority over `--rt-carousel-slide-width`. |
 
 ### Controls (Buttons)
 | Variable                                  | Default                               | Description                 |
@@ -22,6 +23,11 @@ Easily theme the carousel using CSS variables or block supports. Navigation bloc
 | `--rt-carousel-control-bg-hover`        | `rgba(248, 248, 248, 1)`              | Background on hover         |
 | `--rt-carousel-control-border-hover`    | `1.25px solid rgba(28, 28, 28, 0.75)` | Border on hover             |
 | `--rt-carousel-control-color-hover`     | `inherit`                             | Icon color on hover         |
+| `--rt-carousel-control-inset`           | `0.5rem`                              | Overlay style: gap between arrows and slide edges |
+| `--rt-carousel-overlay-safe-padding`    | `calc(inset + size + 0.5rem)` (`3.5rem`) | Overlay style: horizontal clearance padding applied to non-media slide content |
+| `--rt-carousel-control-gutter`          | `3rem`                                | Outside style: side gutter width |
+| `--rt-carousel-control-gutter-mobile`   | `--rt-carousel-control-size` + `0.25rem` | Outside style: gutter width at 600px and below |
+| `--rt-carousel-control-z`               | `1`                                   | Overlay / Outside style: stacking order above slides |
 
 ### Dots (Pagination)
 | Variable                              | Default               | Description            |
