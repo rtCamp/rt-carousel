@@ -85,6 +85,7 @@ class Plugin {
 		add_action( 'network_admin_notices', [ $this, 'legacy_plugin_notice' ] );
 		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'handle_lazy_load_images' ], 16, 3 );
 		add_filter( 'render_block_rt-carousel/carousel', [ $this, 'mark_query_loop_slides' ] );
+		add_filter( 'render_block_rt-carousel/carousel-slide', [ $this, 'mark_tab_panel_slides' ], 10, 3 );
 		add_filter( 'render_block_core/term-template', [ $this, 'add_term_template_columns_class' ], 10, 2 );
 		add_filter( 'wp_kses_allowed_html', [ $this, 'allow_carousel_markup' ], 10, 2 );
 	}
@@ -418,6 +419,38 @@ class Plugin {
 			$processor->set_attribute( 'data-wp-class--is-active', 'callbacks.isSlideActive' );
 			$processor->set_attribute( 'data-wp-bind--aria-current', 'callbacks.isSlideActive' );
 		}
+
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Give a slide the tab panel role and bindings when its carousel is in tabs mode.
+	 *
+	 * The Slide block's save() never receives block context, so its saved markup always uses
+	 * the carousel slide role. See: https://github.com/rtCamp/rt-carousel/issues/243
+	 *
+	 * @param string         $block_content The slide's rendered HTML.
+	 * @param array          $parsed_block  The parsed block.
+	 * @param \WP_Block|null $instance      The block instance.
+	 *
+	 * @return string The filtered HTML.
+	 */
+	public function mark_tab_panel_slides( string $block_content, array $parsed_block, ?WP_Block $instance ): string {
+		if ( ! $instance || empty( $instance->context['rt-carousel/carousel/useTabs'] ) ) {
+			return $block_content;
+		}
+
+		$processor = new WP_HTML_Tag_Processor( $block_content );
+
+		if ( ! $processor->next_tag() || ! $processor->has_class( 'embla__slide' ) ) {
+			return $block_content;
+		}
+
+		$processor->set_attribute( 'role', 'tabpanel' );
+		$processor->remove_attribute( 'aria-roledescription' );
+		$processor->remove_attribute( 'data-wp-bind--aria-current' );
+		$processor->set_attribute( 'data-wp-bind--id', 'callbacks.getSlideTabPanelId' );
+		$processor->set_attribute( 'data-wp-bind--aria-labelledby', 'callbacks.getSlideTabLabelledBy' );
 
 		return $processor->get_updated_html();
 	}

@@ -5,7 +5,7 @@
  * Brain\Monkey mocks WordPress functions but not core classes, and this test
  * suite doesn't boot WordPress itself, so WP_Block and WP_HTML_Tag_Processor
  * don't exist at runtime. Each stub only implements the surface
- * Plugin::handle_lazy_load_images() actually calls.
+ * Plugin.php's render filters actually call.
  *
  * @package Rt_Carousel\Tests
  */
@@ -19,8 +19,9 @@ if ( ! class_exists( 'WP_Block' ) ) {
 	class WP_Block {
 		/**
 		 * @param array<string, mixed> $attributes Block attributes.
+		 * @param array<string, mixed> $context    Block context.
 		 */
-		public function __construct( public array $attributes = [] ) {}
+		public function __construct( public array $attributes = [], public array $context = [] ) {}
 	}
 }
 
@@ -100,6 +101,17 @@ if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 		 */
 		public function set_attribute( string $name, string $value ): bool {
 			$this->elements[ $this->cursor ]->setAttribute( $name, $value );
+
+			return true;
+		}
+
+		/**
+		 * @param string $name Attribute name.
+		 *
+		 * @return bool Always true.
+		 */
+		public function remove_attribute( string $name ): bool {
+			$this->elements[ $this->cursor ]->removeAttribute( $name );
 
 			return true;
 		}

@@ -629,6 +629,54 @@ class PluginTest extends UnitTestCase {
 	}
 
 	/**
+	 * Test that mark_tab_panel_slides gives a slide the tab panel role and bindings in tabs mode.
+	 *
+	 * @return void
+	 */
+	public function test_mark_tab_panel_slides_sets_tab_panel_role_in_tabs_mode(): void {
+		$instance = $this->getPluginInstance();
+		$content  = '<div class="wp-block-rt-carousel-carousel-slide embla__slide" role="group" aria-roledescription="slide" data-wp-interactive="rt-carousel/carousel" data-wp-class--is-active="callbacks.isSlideActive" data-wp-bind--aria-current="callbacks.isSlideActive"><p>Panel</p></div>';
+		$block    = new \WP_Block( [], [ 'rt-carousel/carousel/useTabs' => true ] );
+
+		$result = $instance->mark_tab_panel_slides( $content, [], $block );
+
+		$this->assertStringContainsString( 'role="tabpanel"', $result );
+		$this->assertStringNotContainsString( 'aria-roledescription', $result );
+		$this->assertStringNotContainsString( 'data-wp-bind--aria-current', $result );
+		$this->assertStringContainsString( 'data-wp-bind--id="callbacks.getSlideTabPanelId"', $result );
+		$this->assertStringContainsString( 'data-wp-bind--aria-labelledby="callbacks.getSlideTabLabelledBy"', $result );
+		$this->assertStringContainsString( 'data-wp-class--is-active="callbacks.isSlideActive"', $result );
+		$this->assertStringContainsString( '<p>Panel</p>', $result );
+	}
+
+	/**
+	 * Test that mark_tab_panel_slides leaves slides untouched outside tabs mode.
+	 *
+	 * @return void
+	 */
+	public function test_mark_tab_panel_slides_returns_unmodified_outside_tabs_mode(): void {
+		$instance = $this->getPluginInstance();
+		$content  = '<div class="embla__slide" role="group" aria-roledescription="slide"><p>Slide</p></div>';
+
+		$this->assertSame( $content, $instance->mark_tab_panel_slides( $content, [], null ) );
+		$this->assertSame( $content, $instance->mark_tab_panel_slides( $content, [], new \WP_Block() ) );
+		$this->assertSame( $content, $instance->mark_tab_panel_slides( $content, [], new \WP_Block( [], [ 'rt-carousel/carousel/useTabs' => false ] ) ) );
+	}
+
+	/**
+	 * Test that mark_tab_panel_slides ignores markup that is not a carousel slide.
+	 *
+	 * @return void
+	 */
+	public function test_mark_tab_panel_slides_ignores_non_slide_markup(): void {
+		$instance = $this->getPluginInstance();
+		$content  = '<div class="something-else" role="group"><div class="embla__slide">Inner</div></div>';
+		$block    = new \WP_Block( [], [ 'rt-carousel/carousel/useTabs' => true ] );
+
+		$this->assertSame( $content, $instance->mark_tab_panel_slides( $content, [], $block ) );
+	}
+
+	/**
 	 * Test that mark_query_loop_slides returns content unmodified without a query template.
 	 *
 	 * @return void
