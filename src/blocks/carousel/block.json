@@ -127,6 +127,9 @@
 		"useTabs": {
 			"type": "boolean",
 			"default": false
+		},
+		"inactiveModeBlocks": {
+			"type": "array"
 		}
 	},
 	"editorScript": "file:./index.js",

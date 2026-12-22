@@ -28,7 +28,12 @@ export type CarouselAttributes = {
 	autoScrollStopOnInteraction: boolean;
 	autoScrollStopOnMouseEnter: boolean;
 	useTabs: boolean;
+	/** Tab list (carousel mode) or nav row (tabs mode) kept to restore on the next toggle (#241). */
+	inactiveModeBlocks?: BlockTemplate[] | undefined;
 };
+
+/** `[ name, attributes, innerBlocks ]`, as read by `createBlocksFromInnerBlocksTemplate`. */
+export type BlockTemplate = [ string, Record<string, unknown>, BlockTemplate[] ];
 
 export type CarouselViewportAttributes = Record<string, never>;
 export type CarouselSlideAttributes = {
@@ -45,6 +50,7 @@ export type CarouselCounterAttributes = Record<string, never>;
 export interface WPBlock {
 	clientId: string;
 	name: string;
+	attributes?: Record<string, unknown>;
 	innerBlocks?: WPBlock[];
 }
 
@@ -149,3 +155,26 @@ export type CarouselContext = {
 	useTabs?: boolean;
 	carouselId?: string;
 };
+
+/**
+ * Converts a block to a template that keeps its attributes and inner blocks.
+ *
+ * @param {WPBlock} block - Block to convert.
+ * @return {BlockTemplate} Template for `createBlocksFromInnerBlocksTemplate`.
+ */
+export function toBlockTemplate( block: WPBlock ): BlockTemplate {
+	return [ block.name, block.attributes ?? {}, ( block.innerBlocks ?? [] ).map( toBlockTemplate ) ];
+}
+
+/**
+ * Copies a block tree with nested carousels emptied, so searches stay within this carousel.
+ *
+ * @param {WPBlock[]} blocks - Inner blocks of a carousel.
+ * @return {WPBlock[]} Tree without the inner blocks of nested carousels.
+ */
+export function withoutNestedCarousels( blocks: WPBlock[] ): WPBlock[] {
+	return blocks.map( ( block ) => ( {
+		...block,
+		innerBlocks: block.name === 'rt-carousel/carousel' ? [] : withoutNestedCarousels( block.innerBlocks ?? [] ),
+	} ) );
+}

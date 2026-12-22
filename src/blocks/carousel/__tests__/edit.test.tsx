@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Edit from '../edit';
-import type { CarouselAttributes } from '../types';
+import type { BlockTemplate, CarouselAttributes } from '../types';
 import type { ReactNode as MockReactNode } from 'react';
 import { SelectControl, ToggleControl, RangeControl } from '@wordpress/components';
 import { useBlockProps } from '@wordpress/block-editor';
@@ -139,12 +139,21 @@ jest.mock( '@wordpress/icons', () => ( {
 	post: { name: 'post' },
 } ) );
 
+type MockTemplate = [ string, Record<string, unknown>, MockTemplate[] ];
+const mockFromTemplate = ( templates: MockTemplate[] ): unknown[] =>
+	templates.map( ( [ name, attributes, innerBlocks ] ) => ( {
+		name,
+		attributes,
+		innerBlocks: mockFromTemplate( innerBlocks ),
+	} ) );
+
 jest.mock( '@wordpress/blocks', () => ( {
 	createBlock: jest.fn( ( name: string, attributes = {}, innerBlocks = [] ) => ( {
 		name,
 		attributes,
 		innerBlocks,
 	} ) ),
+	createBlocksFromInnerBlocksTemplate: jest.fn( ( templates: MockTemplate[] ) => mockFromTemplate( templates ) ),
 } ) );
 
 jest.mock( '../components/TemplatePicker', () => ( {
@@ -604,7 +613,10 @@ describe( 'useTabs toggle', () => {
 
 		toggleCall[ 0 ].onChange( false );
 
-		expect( setAttributes ).toHaveBeenCalledWith( { useTabs: false } );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			useTabs: false,
+			inactiveModeBlocks: [ [ 'rt-carousel/carousel-tab-list', {}, [] ] ],
+		} );
 		expect( mockRemoveBlocks ).toHaveBeenCalledWith( [ 'top-tab-list' ], false );
 		expect( mockInsertBlock ).toHaveBeenCalledWith(
 			expect.objectContaining( { name: 'core/group' } ),
@@ -744,6 +756,169 @@ describe( 'useTabs toggle', () => {
 			undefined,
 			'nav-group-1',
 			false,
+		);
+	} );
+
+	it( 'keeps the nav row when toggling Use as Tabs ON and restores it when toggling OFF', () => {
+		const navGroup = {
+			name: 'core/group',
+			clientId: 'nav-group-1',
+			attributes: { layout: { type: 'flex' } },
+			innerBlocks: [
+				{ name: 'rt-carousel/carousel-controls', clientId: 'controls', attributes: { overlay: true }, innerBlocks: [] },
+				{ name: 'rt-carousel/carousel-dots', clientId: 'dots', attributes: { layout: 'stacked' }, innerBlocks: [] },
+			],
+		};
+		const savedNav: BlockTemplate[] = [
+			[
+				'core/group',
+				{ layout: { type: 'flex' } },
+				[
+					[ 'rt-carousel/carousel-controls', { overlay: true }, [] ],
+					[ 'rt-carousel/carousel-dots', { layout: 'stacked' }, [] ],
+				],
+			],
+		];
+		mockBlocks = [
+			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', innerBlocks: [] },
+			navGroup,
+		];
+		const setAttributes = jest.fn();
+		const { rerender } = render(
+			<Edit
+				attributes={ createAttributes() }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+
+		const findToggle = () =>
+			( ToggleControl as unknown as jest.Mock ).mock.calls.filter(
+				( [ props ] ) => props.label === 'Use as Tabs',
+			).pop();
+
+		findToggle()[ 0 ].onChange( true );
+
+		expect( setAttributes ).toHaveBeenCalledWith(
+			expect.objectContaining( { useTabs: true, inactiveModeBlocks: savedNav } ),
+		);
+
+		mockBlocks = [
+			{ name: 'rt-carousel/carousel-tab-list', clientId: 'tab-list', attributes: { labels: [ 'Overview' ] }, innerBlocks: [] },
+			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', innerBlocks: [] },
+		];
+		mockInsertBlock.mockClear();
+		rerender(
+			<Edit
+				attributes={ { ...createAttributes(), useTabs: true, inactiveModeBlocks: savedNav } }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+
+		findToggle()[ 0 ].onChange( false );
+
+		expect( setAttributes ).toHaveBeenLastCalledWith( {
+			useTabs: false,
+			inactiveModeBlocks: [ [ 'rt-carousel/carousel-tab-list', { labels: [ 'Overview' ] }, [] ] ],
+		} );
+		expect( mockInsertBlock ).toHaveBeenCalledTimes( 1 );
+		expect( mockInsertBlock ).toHaveBeenCalledWith(
+			{
+				name: 'core/group',
+				attributes: { layout: { type: 'flex' } },
+				innerBlocks: [
+					{ name: 'rt-carousel/carousel-controls', attributes: { overlay: true }, innerBlocks: [] },
+					{ name: 'rt-carousel/carousel-dots', attributes: { layout: 'stacked' }, innerBlocks: [] },
+				],
+			},
+			undefined,
+			'test-client-id',
+			false,
+		);
+	} );
+
+	it( 'restores the kept tab list, with its labels, when toggling Use as Tabs ON', () => {
+		mockBlocks = [
+			{ name: 'rt-carousel/carousel-viewport', clientId: 'viewport-1', innerBlocks: [] },
+		];
+		render(
+			<Edit
+				attributes={ {
+					...createAttributes(),
+					inactiveModeBlocks: [ [ 'rt-carousel/carousel-tab-list', { labels: [ 'Overview' ] }, [] ] ],
+				} }
+				setAttributes={ jest.fn() }
+				clientId="test-client-id"
+			/>,
+		);
+
+		const toggleCall = ( ToggleControl as unknown as jest.Mock ).mock.calls.filter(
+			( [ props ] ) => props.label === 'Use as Tabs',
+		).pop();
+		toggleCall[ 0 ].onChange( true );
+
+		expect( mockInsertBlock ).toHaveBeenCalledWith(
+			{ name: 'rt-carousel/carousel-tab-list', attributes: { labels: [ 'Overview' ] }, innerBlocks: [] },
+			0,
+			'test-client-id',
+			false,
+		);
+	} );
+
+	it( 'leaves a nested carousel\'s nav blocks alone when toggling Use as Tabs', () => {
+		const nestedCarousel = {
+			name: 'rt-carousel/carousel',
+			clientId: 'nested-carousel',
+			attributes: {},
+			innerBlocks: [
+				{
+					name: 'core/group',
+					clientId: 'nested-nav-group',
+					attributes: {},
+					innerBlocks: [
+						{ name: 'rt-carousel/carousel-dots', clientId: 'nested-dots', attributes: {}, innerBlocks: [] },
+					],
+				},
+			],
+		};
+		mockBlocks = [
+			{
+				name: 'rt-carousel/carousel-viewport',
+				clientId: 'viewport-1',
+				attributes: {},
+				innerBlocks: [
+					{ name: 'rt-carousel/carousel-slide', clientId: 'slide-1', attributes: {}, innerBlocks: [ nestedCarousel ] },
+				],
+			},
+			{
+				name: 'core/group',
+				clientId: 'nav-group-1',
+				attributes: {},
+				innerBlocks: [
+					{ name: 'rt-carousel/carousel-dots', clientId: 'dots', attributes: {}, innerBlocks: [] },
+				],
+			},
+		];
+		const setAttributes = jest.fn();
+		render(
+			<Edit
+				attributes={ createAttributes() }
+				setAttributes={ setAttributes }
+				clientId="test-client-id"
+			/>,
+		);
+
+		const toggleCall = ( ToggleControl as unknown as jest.Mock ).mock.calls.filter(
+			( [ props ] ) => props.label === 'Use as Tabs',
+		).pop();
+		toggleCall[ 0 ].onChange( true );
+
+		expect( mockRemoveBlocks ).toHaveBeenCalledWith( [ 'nav-group-1', 'dots' ], false );
+		expect( setAttributes ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				inactiveModeBlocks: [ [ 'core/group', {}, [ [ 'rt-carousel/carousel-dots', {}, [] ] ] ] ],
+			} ),
 		);
 	} );
 } );
