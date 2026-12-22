@@ -531,6 +531,7 @@ describe( 'useTabs toggle', () => {
 			expect.objectContaining( { name: 'rt-carousel/carousel-tab-list' } ),
 			0,
 			'test-client-id',
+			false,
 		);
 	} );
 
@@ -583,11 +584,12 @@ describe( 'useTabs toggle', () => {
 		toggleCall[ 0 ].onChange( false );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { useTabs: false } );
-		expect( mockRemoveBlocks ).toHaveBeenCalledWith( [ 'top-tab-list' ] );
+		expect( mockRemoveBlocks ).toHaveBeenCalledWith( [ 'top-tab-list' ], false );
 		expect( mockInsertBlock ).toHaveBeenCalledWith(
 			expect.objectContaining( { name: 'core/group' } ),
 			undefined,
 			'test-client-id',
+			false,
 		);
 	} );
 
@@ -621,7 +623,8 @@ describe( 'useTabs toggle', () => {
 		toggleCall[ 0 ].onChange( true );
 
 		expect( setAttributes ).toHaveBeenCalledWith( expect.objectContaining( { useTabs: true } ) );
-		const removedIds = mockRemoveBlocks.mock.calls[ 0 ][ 0 ];
+		const [ removedIds, selectPrevious ] = mockRemoveBlocks.mock.calls[ 0 ];
+		expect( selectPrevious ).toBe( false );
 		expect( removedIds ).toHaveLength( 4 );
 		expect( removedIds ).toEqual(
 			expect.arrayContaining( [
@@ -664,11 +667,13 @@ describe( 'useTabs toggle', () => {
 			expect.objectContaining( { name: 'rt-carousel/carousel-controls' } ),
 			undefined,
 			'nav-group-1',
+			false,
 		);
 		expect( mockInsertBlock ).toHaveBeenCalledWith(
 			expect.objectContaining( { name: 'rt-carousel/carousel-counter' } ),
 			undefined,
 			'nav-group-1',
+			false,
 		);
 	} );
 
@@ -703,6 +708,7 @@ describe( 'useTabs toggle', () => {
 			expect.objectContaining( { name: 'rt-carousel/carousel-controls' } ),
 			expect.anything(),
 			expect.anything(),
+			expect.anything(),
 		);
 
 		// Missing counter and dots SHOULD be inserted into nav-group-1
@@ -710,11 +716,13 @@ describe( 'useTabs toggle', () => {
 			expect.objectContaining( { name: 'rt-carousel/carousel-counter' } ),
 			undefined,
 			'nav-group-1',
+			false,
 		);
 		expect( mockInsertBlock ).toHaveBeenCalledWith(
 			expect.objectContaining( { name: 'rt-carousel/carousel-dots' } ),
 			undefined,
 			'nav-group-1',
+			false,
 		);
 	} );
 } );

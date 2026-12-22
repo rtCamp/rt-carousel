@@ -377,6 +377,7 @@ export default function Edit( {
 					createBlock( 'rt-carousel/carousel-tab-list', {} ),
 					0,
 					clientId,
+					false,
 				);
 			}
 			// Find nav row containers (core/group containing navigation blocks) as well as any standalone nav blocks
@@ -400,14 +401,14 @@ export default function Edit( {
 				] ),
 			);
 			if ( idsToRemove.length > 0 ) {
-				removeBlocks( idsToRemove );
+				removeBlocks( idsToRemove, false );
 			}
 		} else {
 			setAttributes( { useTabs: false } );
 			const tabListBlocks = findAllBlocksDeep( innerBlocks, 'rt-carousel/carousel-tab-list' );
 			const tabListIds = tabListBlocks.map( ( b ) => b.clientId );
 			if ( tabListIds.length > 0 ) {
-				removeBlocks( tabListIds );
+				removeBlocks( tabListIds, false );
 			}
 
 			const controlsExist = findBlockDeep( innerBlocks, 'rt-carousel/carousel-controls' );
@@ -416,7 +417,7 @@ export default function Edit( {
 
 			if ( ! controlsExist && ! counterExist && ! dotsExist ) {
 				// No navigation blocks exist — insert full nav group row container
-				insertBlock( createNavGroup(), undefined, clientId );
+				insertBlock( createNavGroup(), undefined, clientId, false );
 			} else if ( ! controlsExist || ! counterExist || ! dotsExist ) {
 				const navGroup = innerBlocks.find(
 					( b ) =>
@@ -432,6 +433,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-controls', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 				if ( ! counterExist ) {
@@ -439,6 +441,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-counter', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 				if ( ! dotsExist ) {
@@ -446,6 +449,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-dots', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 			}
