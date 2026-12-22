@@ -21,8 +21,8 @@ import {
 import { plus } from '@wordpress/icons';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { useState, useMemo, useCallback, useEffect, useRef } from '@wordpress/element';
-import { createBlock, type BlockConfiguration } from '@wordpress/blocks';
-import { findBlockDeep, findAllBlocksDeep, type CarouselAttributes, type BlockEditorSelectors } from './types';
+import { createBlock, createBlocksFromInnerBlocksTemplate, type BlockConfiguration } from '@wordpress/blocks';
+import { findBlockDeep, findAllBlocksDeep, toBlockTemplate, withoutNestedCarousels, type CarouselAttributes, type BlockEditorSelectors } from './types';
 import { EditorCarouselContext } from './editor-context';
 import type { EmblaCarouselType } from 'embla-carousel';
 import { getSlideTemplates, type SlideTemplate } from './templates';
@@ -57,6 +57,7 @@ export default function Edit( {
 		ariaLabel,
 		slidesToScroll = '1',
 		useTabs = false,
+		inactiveModeBlocks = [],
 		lazyLoadImages,
 		autoScroll,
 		autoScrollSpeed,
@@ -357,7 +358,41 @@ export default function Edit( {
 	};
 
 	const handleUseTabsChange = ( value: boolean ) => {
+		const ownBlocks = withoutNestedCarousels( innerBlocks );
 		if ( value ) {
+			// Find nav row containers (core/group containing navigation blocks) as well as any standalone nav blocks
+			// Saved templates keep each group's full content; detection skips nested carousels.
+			const navGroupBlocks = innerBlocks.filter( ( _, index ) => {
+				const b = ownBlocks[ index ];
+				return b?.name === 'core/group' &&
+					!! ( findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-controls' ) ||
+						findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-counter' ) ||
+						findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-dots' ) );
+			} );
+			const looseNavBlocks = [
+				...findAllBlocksDeep( ownBlocks, 'rt-carousel/carousel-controls' ),
+				...findAllBlocksDeep( ownBlocks, 'rt-carousel/carousel-counter' ),
+				...findAllBlocksDeep( ownBlocks, 'rt-carousel/carousel-dots' ),
+			];
+
+			const idsToRemove = Array.from(
+				new Set( [
+					...navGroupBlocks.map( ( b ) => b.clientId ),
+					...looseNavBlocks.map( ( b ) => b.clientId ),
+				] ),
+			);
+			const navGroupChildIds = new Set(
+				navGroupBlocks.flatMap( ( group ) =>
+					[ 'rt-carousel/carousel-controls', 'rt-carousel/carousel-counter', 'rt-carousel/carousel-dots' ]
+						.flatMap( ( name ) => findAllBlocksDeep( group.innerBlocks ?? [], name ) )
+						.map( ( b ) => b.clientId ),
+				),
+			);
+			const removedNavBlocks = [
+				...navGroupBlocks,
+				...looseNavBlocks.filter( ( b ) => ! navGroupChildIds.has( b.clientId ) ),
+			];
+
 			setAttributes( {
 				useTabs: true,
 				transition: 'slide',
@@ -369,56 +404,47 @@ export default function Edit( {
 				autoplay: false,
 				autoScroll: false,
 				axis: 'x',
+				inactiveModeBlocks: hasInnerBlocks ? removedNavBlocks.map( toBlockTemplate ) : undefined,
 			} );
-			const tabListExists = findBlockDeep( innerBlocks, 'rt-carousel/carousel-tab-list' );
+			const tabListExists = findBlockDeep( ownBlocks, 'rt-carousel/carousel-tab-list' );
 			if ( ! tabListExists ) {
-				// Auto-insert tab list as first child (before viewport)
-				insertBlock(
-					createBlock( 'rt-carousel/carousel-tab-list', {} ),
-					0,
-					clientId,
+				// Kept tab lists, or a new one, go first (before viewport).
+				const savedTabLists = inactiveModeBlocks.filter(
+					( [ name ] ) => name === 'rt-carousel/carousel-tab-list',
 				);
+				const tabLists = savedTabLists.length > 0
+					? createBlocksFromInnerBlocksTemplate( savedTabLists )
+					: [ createBlock( 'rt-carousel/carousel-tab-list', {} ) ];
+				tabLists.forEach( ( block, index ) => insertBlock( block, index, clientId, false ) );
 			}
-			// Find nav row containers (core/group containing navigation blocks) as well as any standalone nav blocks
-			const navGroupBlocks = innerBlocks.filter(
-				( b ) =>
-					b.name === 'core/group' &&
-					( findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-controls' ) ||
-						findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-counter' ) ||
-						findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-dots' ) ),
-			);
-			const looseNavBlocks = [
-				...findAllBlocksDeep( innerBlocks, 'rt-carousel/carousel-controls' ),
-				...findAllBlocksDeep( innerBlocks, 'rt-carousel/carousel-counter' ),
-				...findAllBlocksDeep( innerBlocks, 'rt-carousel/carousel-dots' ),
-			];
-
-			const idsToRemove = Array.from(
-				new Set( [
-					...navGroupBlocks.map( ( b ) => b.clientId ),
-					...looseNavBlocks.map( ( b ) => b.clientId ),
-				] ),
-			);
 			if ( idsToRemove.length > 0 ) {
-				removeBlocks( idsToRemove );
+				removeBlocks( idsToRemove, false );
 			}
 		} else {
-			setAttributes( { useTabs: false } );
-			const tabListBlocks = findAllBlocksDeep( innerBlocks, 'rt-carousel/carousel-tab-list' );
+			const tabListBlocks = findAllBlocksDeep( ownBlocks, 'rt-carousel/carousel-tab-list' );
+			setAttributes( {
+				useTabs: false,
+				inactiveModeBlocks: tabListBlocks.length > 0 ? tabListBlocks.map( toBlockTemplate ) : undefined,
+			} );
 			const tabListIds = tabListBlocks.map( ( b ) => b.clientId );
 			if ( tabListIds.length > 0 ) {
-				removeBlocks( tabListIds );
+				removeBlocks( tabListIds, false );
 			}
 
-			const controlsExist = findBlockDeep( innerBlocks, 'rt-carousel/carousel-controls' );
-			const counterExist = findBlockDeep( innerBlocks, 'rt-carousel/carousel-counter' );
-			const dotsExist = findBlockDeep( innerBlocks, 'rt-carousel/carousel-dots' );
+			const controlsExist = findBlockDeep( ownBlocks, 'rt-carousel/carousel-controls' );
+			const counterExist = findBlockDeep( ownBlocks, 'rt-carousel/carousel-counter' );
+			const dotsExist = findBlockDeep( ownBlocks, 'rt-carousel/carousel-dots' );
 
 			if ( ! controlsExist && ! counterExist && ! dotsExist ) {
-				// No navigation blocks exist — insert full nav group row container
-				insertBlock( createNavGroup(), undefined, clientId );
+				const savedNav = inactiveModeBlocks.filter(
+					( [ name ] ) => name !== 'rt-carousel/carousel-tab-list',
+				);
+				const navBlocks = attributes.inactiveModeBlocks === undefined
+					? [ createNavGroup() ]
+					: createBlocksFromInnerBlocksTemplate( savedNav );
+				navBlocks.forEach( ( block ) => insertBlock( block, undefined, clientId, false ) );
 			} else if ( ! controlsExist || ! counterExist || ! dotsExist ) {
-				const navGroup = innerBlocks.find(
+				const navGroup = ownBlocks.find(
 					( b ) =>
 						b.name === 'core/group' &&
 						( findBlockDeep( b.innerBlocks ?? [], 'rt-carousel/carousel-controls' ) ||
@@ -432,6 +458,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-controls', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 				if ( ! counterExist ) {
@@ -439,6 +466,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-counter', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 				if ( ! dotsExist ) {
@@ -446,6 +474,7 @@ export default function Edit( {
 						createBlock( 'rt-carousel/carousel-dots', {} ),
 						undefined,
 						targetParentId,
+						false,
 					);
 				}
 			}
@@ -578,21 +607,25 @@ export default function Edit( {
 									) }
 								</>
 							) }
-							<SelectControl
-								label={ __( 'Direction', 'rt-carousel' ) }
-								value={ direction }
-								options={ [
-									{ label: __( 'Left to Right (LTR)', 'rt-carousel' ), value: 'ltr' },
-									{ label: __( 'Right to Left (RTL)', 'rt-carousel' ), value: 'rtl' },
-								] }
-								onChange={ ( value ) =>
-									setAttributes( { direction: value } )
-								}
-								help={ __(
-									'Choose content direction. RTL is typically used for Arabic, Hebrew, and other right-to-left languages.',
-									'rt-carousel',
-								) }
-							/>
+						</>
+					) }
+					<SelectControl
+						label={ __( 'Direction', 'rt-carousel' ) }
+						value={ direction }
+						options={ [
+							{ label: __( 'Left to Right (LTR)', 'rt-carousel' ), value: 'ltr' },
+							{ label: __( 'Right to Left (RTL)', 'rt-carousel' ), value: 'rtl' },
+						] }
+						onChange={ ( value ) =>
+							setAttributes( { direction: value } )
+						}
+						help={ __(
+							'Choose content direction. RTL is typically used for Arabic, Hebrew, and other right-to-left languages.',
+							'rt-carousel',
+						) }
+					/>
+					{ ! useTabs && (
+						<>
 							<SelectControl
 								label={ __( 'Orientation', 'rt-carousel' ) }
 								value={ axis }
