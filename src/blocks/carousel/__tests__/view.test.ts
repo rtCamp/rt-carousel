@@ -307,7 +307,7 @@ describe( 'Carousel View Module', () => {
 				consoleSpy.mockRestore();
 			} );
 
-			it( 'should stop (destroy) autoplay and autoscroll if stopOnInteraction is true', () => {
+			it( 'should stop (not destroy) autoplay and autoscroll if stopOnInteraction is true', () => {
 				const { wrapper, viewport, button } = createMockCarouselDOM();
 				const mockAutoplay = { stop: jest.fn(), destroy: jest.fn(), reset: jest.fn() };
 				const mockAutoScroll = { stop: jest.fn(), destroy: jest.fn(), reset: jest.fn() };
@@ -343,8 +343,11 @@ describe( 'Carousel View Module', () => {
 				try {
 					storeConfig.actions.scrollPrev();
 
-					expect( mockAutoplay.destroy ).toHaveBeenCalledTimes( 1 );
-					expect( mockAutoScroll.destroy ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoplay.stop ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoScroll.stop ).toHaveBeenCalledTimes( 1 );
+					// destroy() is irreversible: a later play() would be a no-op.
+					expect( mockAutoplay.destroy ).not.toHaveBeenCalled();
+					expect( mockAutoScroll.destroy ).not.toHaveBeenCalled();
 					expect( mockAutoplay.reset ).not.toHaveBeenCalled();
 					expect( mockAutoScroll.reset ).not.toHaveBeenCalled();
 				} finally {
@@ -352,7 +355,7 @@ describe( 'Carousel View Module', () => {
 				}
 			} );
 
-			it( 'should fall back to stop() when destroy is omitted and stopOnInteraction is true', () => {
+			it( 'should stop() plugins that have no destroy() when stopOnInteraction is true', () => {
 				const { wrapper, viewport, button } = createMockCarouselDOM();
 				const mockAutoplay = { stop: jest.fn(), reset: jest.fn() };
 				const mockAutoScroll = { stop: jest.fn(), reset: jest.fn() };
@@ -442,7 +445,7 @@ describe( 'Carousel View Module', () => {
 				}
 			} );
 
-			it( 'should stop (destroy) autoplay and autoscroll if stopOnInteraction is omitted/undefined (defaults to true)', () => {
+			it( 'should stop (not destroy) autoplay and autoscroll if stopOnInteraction is omitted/undefined (defaults to true)', () => {
 				const { wrapper, viewport, button } = createMockCarouselDOM();
 				const mockAutoplay = { stop: jest.fn(), destroy: jest.fn(), reset: jest.fn() };
 				const mockAutoScroll = { stop: jest.fn(), destroy: jest.fn(), reset: jest.fn() };
@@ -478,8 +481,11 @@ describe( 'Carousel View Module', () => {
 				try {
 					storeConfig.actions.scrollPrev();
 
-					expect( mockAutoplay.destroy ).toHaveBeenCalledTimes( 1 );
-					expect( mockAutoScroll.destroy ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoplay.stop ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoScroll.stop ).toHaveBeenCalledTimes( 1 );
+					// destroy() is irreversible: a later play() would be a no-op.
+					expect( mockAutoplay.destroy ).not.toHaveBeenCalled();
+					expect( mockAutoScroll.destroy ).not.toHaveBeenCalled();
 				} finally {
 					document.body.removeChild( wrapper );
 				}
@@ -595,8 +601,11 @@ describe( 'Carousel View Module', () => {
 				try {
 					storeConfig.actions.scrollNext();
 
-					expect( mockAutoplay.destroy ).toHaveBeenCalledTimes( 1 );
-					expect( mockAutoScroll.destroy ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoplay.stop ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoScroll.stop ).toHaveBeenCalledTimes( 1 );
+					// destroy() is irreversible: a later play() would be a no-op.
+					expect( mockAutoplay.destroy ).not.toHaveBeenCalled();
+					expect( mockAutoScroll.destroy ).not.toHaveBeenCalled();
 				} finally {
 					document.body.removeChild( wrapper );
 				}
@@ -702,8 +711,11 @@ describe( 'Carousel View Module', () => {
 				try {
 					storeConfig.actions.onDotClick();
 
-					expect( mockAutoplay.destroy ).toHaveBeenCalledTimes( 1 );
-					expect( mockAutoScroll.destroy ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoplay.stop ).toHaveBeenCalledTimes( 1 );
+					expect( mockAutoScroll.stop ).toHaveBeenCalledTimes( 1 );
+					// destroy() is irreversible: a later play() would be a no-op.
+					expect( mockAutoplay.destroy ).not.toHaveBeenCalled();
+					expect( mockAutoScroll.destroy ).not.toHaveBeenCalled();
 				} finally {
 					document.body.removeChild( wrapper );
 				}
