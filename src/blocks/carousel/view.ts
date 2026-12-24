@@ -132,10 +132,20 @@ const markForAnnouncement = (): void => {
 
 type StoppablePlugin = {
 	stop?: () => void;
-	destroy?: () => void;
 	reset?: () => void;
 };
 
+/**
+ * Stop (or reset) the autoplay and auto-scroll plugins after a user interaction.
+ *
+ * Uses stop(), never destroy(): destroy() is irreversible, so any later play()
+ * on the same plugin instance, e.g. from a custom play/pause control that
+ * extends this store would silently do nothing for the rest of the page view.
+ * stop() halts playback the same way while leaving the plugin restartable.
+ *
+ * @param {EmblaCarouselType} embla   Embla instance of the carousel.
+ * @param {CarouselContext}   context Carousel context.
+ */
 const stopPluginsOnInteraction = (
 	embla: EmblaCarouselType,
 	context: CarouselContext,
@@ -160,9 +170,7 @@ const stopPluginsOnInteraction = (
 				context.autoplay.stopOnInteraction !== false );
 
 		if ( shouldStop ) {
-			if ( typeof autoplay.destroy === 'function' ) {
-				autoplay.destroy();
-			} else if ( typeof autoplay.stop === 'function' ) {
+			if ( typeof autoplay.stop === 'function' ) {
 				autoplay.stop();
 			}
 		} else if ( typeof autoplay.reset === 'function' ) {
@@ -180,9 +188,7 @@ const stopPluginsOnInteraction = (
 				context.autoScroll.stopOnInteraction !== false );
 
 		if ( shouldStop ) {
-			if ( typeof autoScroll.destroy === 'function' ) {
-				autoScroll.destroy();
-			} else if ( typeof autoScroll.stop === 'function' ) {
+			if ( typeof autoScroll.stop === 'function' ) {
 				autoScroll.stop();
 			}
 		} else if ( typeof autoScroll.reset === 'function' ) {
